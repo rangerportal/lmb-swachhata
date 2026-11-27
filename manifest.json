@@ -1,0 +1,14 @@
+{
+  "name": "LMB Swachhata – Lakhipur Municipal Board",
+  "short_name": "LMB Swachhata",
+  "description": "Door-to-door garbage collection fee, pickups and complaints for Lakhipur Municipal Board.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1e8",
+  "theme_color": "#0f5b4a",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f5b4a">
+<title>LMB Swachhata App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="qrcode.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly civic service, plain and trustworthy, like a well-run ward office
+   IDEA: the municipal fee card / receipt book, made digital
+   PICTURE: the app itself; a big dues card styled like a stamped receipt
+   COLOUR+TYPE: deep municipal teal, paper ground, tomato stamp accent; Hind Siliguri (Bengali/Assamese ready)
+   LAYOUT: one phone-width column, sticky header, bottom tab bar per role */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1e8,#0c1714);--card:light-dark(#fffdf7,#13231f);--ink:light-dark(#14231f,#e8efe9);
+--mute:light-dark(#5d6b66,#9fb2ab);--line:light-dark(#e2dccb,#24392f);--pri:#0f5b4a;--pri2:light-dark(#0f5b4a,#5fc7a8);
+--soft:light-dark(#dcefe6,#173a30);--acc:#e2483d;--ok:light-dark(#1f7a4d,#6fd39b);--warn:light-dark(#b5521b,#f0a46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header svg{width:38px;height:38px;flex:none}
+header h1{font-size:17px;line-height:1.15;margin:0;font-weight:700}
+header small{display:block;font-size:13px;opacity:.85;font-weight:400}
+.role{margin-left:auto;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 10px;color:#fff;min-height:40px;font-size:14px}
+main{flex:1;padding:16px 16px 96px}
+h2{font-size:22px;line-height:1.15;margin:4px 0 12px}
+h3{font-size:16px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.due{background:var(--pri);color:#fff;border:0;position:relative;overflow:hidden}
+.due .amt{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1;margin:6px 0}
+.due p{margin:0;opacity:.9}
+.stamp{position:absolute;right:14px;top:14px;border:3px solid var(--acc);color:#fff;background:var(--acc);border-radius:8px;padding:2px 10px;font-weight:700;transform:rotate(8deg);font-size:14px}
+.stamp.paid{background:transparent;border-color:#9ff0c9;color:#9ff0c9}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:600;cursor:pointer;width:100%}
+.btn.lite{background:var(--soft);color:var(--pri2)}
+.btn.white{background:#fff;color:var(--pri);margin-top:14px}
+.btn.acc{background:var(--acc)}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;align-items:center;gap:12px}
+.row>.grow{flex:1}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.item b{display:block;font-weight:600}
+.item small{color:var(--mute);font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:600}
+.pill{font-size:13px;padding:2px 10px;border-radius:99px;white-space:nowrap;font-weight:600}
+.pill.ok{background:var(--soft);color:var(--ok)}.pill.due{background:light-dark(#fbe3dc,#3a1c17);color:var(--warn)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.week div{border-radius:10px;padding:8px 0;background:var(--soft);font-size:13px}
+.week div i{display:block;font-style:normal;font-weight:700;font-size:14px}
+.week .dry{background:light-dark(#e3ecf7,#1a2a3d)}.week .off{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.week .today{outline:2px solid var(--acc)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
+textarea{min-height:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri2)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{display:flex;width:100%;max-width:520px}
+nav.tabs:has(div:empty){display:none}
+nav.tabs button{flex:1;border:0;background:none;min-height:62px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=true]{color:var(--pri2);font-weight:700}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet>div{animation:none}}
+.receipt{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px;position:relative}
+.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0}
+.receipt dt{color:var(--mute);font-size:14px}.receipt dd{margin:0;text-align:right;font-weight:600}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.qrbox{width:200px;margin:6px auto 0;background:#fff;border-radius:12px;padding:6px}.qrbox svg{display:block;width:100%;height:auto}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.upi{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.15}
+.upi span{width:32px;height:32px;flex:none;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:20px 0}
+.req{color:var(--acc)}
+.err{color:var(--acc);font-size:13px;margin-top:4px;min-height:0}
+input[aria-invalid=true]{border-color:var(--acc)}
+.loc{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--soft);margin-top:8px}
+.loc.ok{background:light-dark(#d6f0e2,#173a2a)}
+.link{background:none;border:0;color:var(--pri2);font-weight:600;cursor:pointer;padding:8px 0;min-height:44px;text-decoration:underline}
+.hero{text-align:center;padding:12px 0 4px}
+.hero svg{width:72px;height:72px}
+.demo{display:grid;gap:8px}
+.demo button{text-align:left;justify-content:flex-start}
+a.map{color:var(--pri2);font-weight:600;font-size:13px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fff" fill-opacity=".14"/><path d="M176 200h160l-14 196a24 24 0 0 1-24 22h-84a24 24 0 0 1-24-22z" fill="#f4f1e8"/><rect x="156" y="164" width="200" height="30" rx="12" fill="#f4f1e8"/><rect x="226" y="134" width="60" height="26" rx="10" fill="#f4f1e8"/><path d="M256 248c-30 34-30 70 0 104 30-34 30-70 0-104z" fill="#e2483d"/></svg>
+<div><h1>LMB Swachhata</h1><small>Lakhipur Municipal Board · Prototype</small></div>
+<button class="role" id="logout" hidden>Log out</button>
+</header>
+<div style="background:#e2483d;color:#fff;text-align:center;font-size:13px;padding:4px 8px">Prototype for demonstration · sample data · no real payments</div>
+<main id="view"></main>
+<nav class="tabs"><div id="tabs"></div></nav>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const FEE=50, MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NOW=new Date(), CUR=NOW.getMonth(), YR=NOW.getFullYear();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const ic={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',pay:'M3 6h18v12H3zM3 10h18M7 15h4',cal:'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',flag:'M5 21V4h11l-2 4 2 4H5',list:'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',truck:'M2 7h11v9H2zM13 10h4l4 4v2h-8zM6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[k]}"/></svg>`;
+
+/* ---------- sample data (prototype) ---------- */
+const NAMES=['Ratan Das','Fatema Begum','Bikash Nath','Anjali Sinha','Abdul Karim','Sumi Paul','Prodip Roy','Nasrin Laskar','Gopal Debnath','Mitali Dey','Jamal Uddin','Rina Singha','Sanjib Barman','Moumita Chanda','Hasan Ali','Dipali Kar','Manoj Nath','Shahana Barbhuiya','Tapan Sutradhar','Puja Sharma','Rafiq Ahmed','Lakshmi Rajbongshi','Utpal Malakar','Sabina Yasmin'];
+const DEF={users:[
+  {email:'ratan@demo.in',hash:'54922572f5bd9b8a9a0d49ba09a5fd842737e752cbf71080774c99ea85bb4513',role:'cit',hh:'LMB-0101'},
+  {email:'sakhi@lmb.demo',hash:'b166b6cce027b1e9bf5e4f1f8ca0f8a72b597bb062ded01d2e7f4c97806903bc',role:'sak',name:'Rumi Das',ward:1},
+  {email:'office@lmb.demo',hash:'e5e7ac3c1a73c047e4c3dc6ca2d183ffbf436656456fd4df03fe8cd952660063',role:'adm',name:'LMB Office'}],session:null,
+ households:NAMES.map((n,i)=>({id:'LMB-'+String(101+i).padStart(4,'0'),name:n,ward:1+(i%6),phone:'98'+String(54012300+i*731).slice(0,8),
+  loc:{lat:+(24.79+((i*37)%40)/2000).toFixed(5),lng:+(93.02+((i*53)%40)/2000).toFixed(5),src:'Sample'},paid:[...Array(12)].map((_,m)=>m<CUR-(i%4===0?2:i%3===0?1:0)),picked:i%5===0})),
+ payments:[],complaints:[
+  {id:'C-2041',hh:'LMB-0103',type:'Missed pickup',text:'Vehicle did not come on Tuesday.',ward:3,status:'Open',date:'24 Nov'},
+  {id:'C-2038',hh:'LMB-0110',type:'Overflowing bin',text:'Bin near Lakhipur bazaar overflowing.',ward:4,status:'In progress',date:'22 Nov'},
+  {id:'C-2031',hh:'LMB-0115',type:'Sakhi not visited',text:'Fee not collected for two months.',ward:3,status:'Resolved',date:'18 Nov'}],
+ me:'LMB-0101',sakhiWard:1,collectedToday:0};
+let S;try{S=JSON.parse(localStorage.getItem('lmb-state-v2'))}catch(e){}
+if(!S||!S.users)S=structuredClone(DEF);
+const save=()=>{try{localStorage.setItem('lmb-state-v2',JSON.stringify(S))}catch(e){}};
+const user=()=>S.users.find(u=>u.email===S.session);
+async function hashPw(email,pw){const t=email+':'+pw;
+ try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
+const mapUrl=l=>`https://www.google.com/maps?q=${l.lat},${l.lng}`;
+const mapLink=l=>l?`<a class="map" href="${mapUrl(l)}" target="_blank" rel="noopener">Map ↗</a>`:'';
+const hh=id=>S.households.find(h=>h.id===id);
+const dueMonths=h=>h.paid.map((p,m)=>!p&&m<=CUR?m:-1).filter(m=>m>=0);
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)};
+
+/* ---------- navigation ---------- */
+const TABS={cit:[['home','Home','home'],['pay','Pay','pay'],['sched','Pickup','cal'],['help','Complaint','flag'],['me','Profile','user']],
+ sak:[['route','My ward','list'],['done','Today','truck']],
+ adm:[['dash','Overview','chart'],['wards','Wards','list'],['comp','Complaints','flag']]};
+let role='cit',tab='home';
+function nav(){ if(!S.session){$('tabs').innerHTML='';$('logout').hidden=true;return}
+ $('logout').hidden=false; $('tabs').innerHTML=TABS[role].map(([k,l,i])=>`<button data-tab="${k}" aria-current="${k===tab}">${svg(i)}${l}</button>`).join(''); }
+function go(t){tab=t;nav();render();scrollTo(0,0)}
+
+/* ---------- auth ---------- */
+let mode='in',gps=null,gpsMsg='';
+const ICON=document.querySelector('header svg').outerHTML;
+function authView(){return mode==='in'?signIn():signUp()}
+function signIn(){return `<div class="hero">${ICON}<h2 style="margin-top:10px">Sign in</h2><p style="color:var(--mute);margin-top:-6px">Use your registered email address</p></div>
+ <form class="card" id="fin" novalidate>
+ <label for="ie">Email <span class="req">*</span></label><input id="ie" type="email" autocomplete="email" inputmode="email" required>
+ <label for="ip">Password <span class="req">*</span></label><input id="ip" type="password" autocomplete="current-password" required>
+ <div class="err" id="ierr"></div>
+ <button class="btn" style="margin-top:14px">Sign in</button>
+ <button type="button" class="link" data-act="forgot">Forgot password?</button></form>
+ <p style="text-align:center">New household? <button class="link" data-act="toup">Register your home</button></p>
+ <h3>Demo accounts (password: demo123)</h3><div class="demo">
+ ${[['ratan@demo.in','Citizen · Ratan Das'],['sakhi@lmb.demo','Swachhata Sakhi · Ward 1'],['office@lmb.demo','LMB Office']].map(([e,l])=>`<button class="btn lite" data-demo="${e}">${l}<small style="margin-left:auto;font-weight:400">${e}</small></button>`).join('')}</div>`}
+function signUp(){return `<h2>Register your home</h2><p style="color:var(--mute);margin-top:-6px">Fields marked <span class="req">*</span> are required.</p>
+ <form class="card" id="fup" novalidate>
+ <label for="rn">Full name <span class="req">*</span></label><input id="rn" autocomplete="name" required>
+ <label for="rh">Holding No. <span class="req">*</span></label><input id="rh" placeholder="As on your LMB holding tax receipt, e.g. LMB-0130" style="text-transform:uppercase" required>
+ <label for="rph">Mobile number <span class="req">*</span></label><input id="rph" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national" required>
+ <label for="rw">Ward <span class="req">*</span></label><select id="rw" required><option value="">Select ward</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}">Ward ${n}</option>`).join('')}</select>
+ <label for="re">Email <span class="req">*</span></label><input id="re" type="email" inputmode="email" autocomplete="email" required>
+ <label for="rp">Password <span class="req">*</span></label><input id="rp" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required>
+ <label>Home location (GPS) <span class="req">*</span></label>${locBox()}
+ <div class="err" id="rerr"></div>
+ <button class="btn" style="margin-top:14px">Create account</button></form>
+ <p style="text-align:center">Already registered? <button class="link" data-act="toin">Sign in</button></p>`}
+function locBox(){return gps?`<div class="loc ok"><div class="grow"><b>📍 ${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}</b><br><small>${esc(gps.src)}${gps.acc?' · accurate to ±'+Math.round(gps.acc)+' m':''}</small></div>${mapLink(gps)}</div>
+ <button type="button" class="link" data-act="gps">Capture again</button>`
+ :`<button type="button" class="btn lite" data-act="gps" style="margin-top:4px">📍 Use my current location</button>
+ <div class="err" id="gerr">${esc(gpsMsg)}</div>${gpsMsg?manualLoc():''}`}
+const manualLoc=()=>`<div class="grid2" style="margin-top:6px"><input id="mlat" inputmode="decimal" placeholder="Latitude e.g. 24.7931"><input id="mlng" inputmode="decimal" placeholder="Longitude e.g. 93.0214"></div>
+ <button type="button" class="btn lite" data-act="manloc" style="margin-top:8px">Use these coordinates</button>`;
+function getGPS(after){gpsMsg='Getting location…';after();
+ if(!navigator.geolocation){gpsMsg='This device has no GPS. Enter coordinates from Google Maps instead.';return after()}
+ try{navigator.geolocation.getCurrentPosition(p=>{gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,src:'GPS'};gpsMsg='';after()},
+  e=>{gpsMsg=(e.code===1?'Location permission was denied.':'Could not get a GPS fix.')+' Allow location and try again, or enter coordinates below.';after()},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:0})}catch(e){gpsMsg='Location is blocked here. Enter coordinates below.';after()}}
+function keepForm(fn){const ids=['rn','rh','rph','rw','re','rp'],v={};ids.forEach(i=>{if($(i))v[i]=$(i).value});fn();ids.forEach(i=>{if($(i)&&v[i]!=null)$(i).value=v[i]})}
+function bad(id,msg,box){const el=$(id);if(el){el.setAttribute('aria-invalid','true');el.focus()}$(box).textContent=msg;return false}
+async function doSignUp(){document.querySelectorAll('#fup [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+ const name=$('rn').value.trim(),hid=$('rh').value.trim().toUpperCase(),ph=$('rph').value.replace(/\D/g,''),w=+$('rw').value,em=$('re').value.trim().toLowerCase(),pw=$('rp').value;
+ if(name.length<3)return bad('rn','Enter your full name.','rerr');
+ if(!/^[A-Z0-9][A-Z0-9\-\/]{2,19}$/.test(hid))return bad('rh','Enter a valid Holding No. (letters, numbers, - or /).','rerr');
+ if(S.users.some(u=>u.hh===hid))return bad('rh','This Holding No. is already registered. Sign in, or contact the LMB office.','rerr');
+ if(!/^[6-9]\d{9}$/.test(ph))return bad('rph','Enter a valid 10-digit Indian mobile number.','rerr');
+ if(!w)return bad('rw','Select your ward.','rerr');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return bad('re','Enter a valid email address.','rerr');
+ if(S.users.some(u=>u.email===em))return bad('re','An account with this email already exists.','rerr');
+ if(pw.length<6)return bad('rp','Password must be at least 6 characters.','rerr');
+ if(!gps){$('rerr').textContent='Capture your home location so the Sakhi and vehicle can find you.';return}
+ let h=hh(hid);
+ if(h)Object.assign(h,{name,phone:ph,ward:w,loc:gps});
+ else{h={id:hid,name,ward:w,phone:ph,loc:gps,paid:Array(12).fill(false).map((_,m)=>m<CUR),picked:false};S.households.push(h)}
+ h.email=em;S.users.push({email:em,hash:await hashPw(em,pw),role:'cit',hh:hid});
+ S.session=em;S.me=hid;gps=null;gpsMsg='';save();startSession();toast('Welcome! Your home is registered.')}
+async function doSignIn(em,pw){const u=S.users.find(x=>x.email===em.trim().toLowerCase());
+ if(!u||u.hash!==await hashPw(u.email,pw)){$('ierr').textContent='Email or password is incorrect.';return}
+ S.session=u.email;save();startSession()}
+function startSession(){const u=user();if(!u){S.session=null;return go('login')}
+ role=u.role;if(u.hh)S.me=u.hh;if(u.ward)S.sakhiWard=u.ward;go(TABS[role][0][0])}
+
+/* ---------- profile ---------- */
+function citMe(){const u=user(),h=hh(S.me);
+ return `<h2>My profile</h2><div class="card"><div class="receipt" style="border-style:solid"><dl>
+ <dt>Name</dt><dd>${esc(h.name)}</dd><dt>Holding No.</dt><dd>${esc(h.id)}</dd><dt>Mobile</dt><dd>${esc(h.phone)}</dd><dt>Email</dt><dd style="overflow-wrap:anywhere">${esc(u.email)}</dd><dt>Ward</dt><dd>Ward ${h.ward}</dd></dl></div></div>
+ <h3>Home location</h3>${h.loc?`<div class="loc ok"><div class="grow"><b>📍 ${(+h.loc.lat).toFixed(5)}, ${(+h.loc.lng).toFixed(5)}</b><br><small>${esc(h.loc.src||'GPS')}</small></div>${mapLink(h.loc)}</div>`:'<div class="loc">No location saved</div>'}
+ <button class="btn lite" data-act="regps" style="margin-top:8px">📍 Update to my current location</button><div class="err" id="perr">${esc(gpsMsg)}</div>
+ <button class="btn acc" data-act="logout2" style="margin-top:20px">Log out</button>`}
+
+/* ---------- citizen ---------- */
+function citHome(){const h=hh(S.me),d=dueMonths(h),amt=d.length*FEE;
+ const hist=S.payments.filter(p=>p.hh===h.id).slice(-4).reverse();
+ return `<h2>Namaskar, ${esc(h.name.split(' ')[0])}</h2>
+ <div class="card due"><span class="stamp ${amt?'':'paid'}">${amt?'DUE':'PAID'}</span>
+  <p>Garbage collection fee · ${esc(h.id)}</p><div class="amt">₹${amt}</div>
+  <p>${amt?`${d.length} month${d.length>1?'s':''} pending: ${d.map(m=>MONTHS[m]).join(', ')}`:`All paid up to ${MONTHS[CUR]} ${YR}. Thank you!`}</p>
+  ${amt?`<button class="btn white" data-act="paynow">Pay ₹${amt} now</button>`:''}</div>
+ <div class="grid2"><div class="stat"><b>₹${FEE}</b><span>per month, fixed</span></div><div class="stat"><b>Ward ${h.ward}</b><span>your Sakhi visits monthly</span></div></div>
+ <h3>Next pickup</h3>${nextPickup()}
+ <h3>Recent receipts</h3><div class="card list">${hist.length?hist.map(rcptRow).join(''):'<div class="empty">No payments made in this app yet.</div>'}</div>`}
+const rcptRow=p=>`<div class="item"><div class="grow"><b>${esc(p.months.map(m=>MONTHS[m]).join(', '))}</b><small>${esc(p.id)} · ${esc(p.mode)} · ${esc(p.date)}</small></div><span class="num">₹${p.amt}</span></div>`;
+const SCHED=['off','wet','dry','wet','dry','wet','dry'];// Sun..Sat
+function nextPickup(){const d=NOW.getDay(),k=SCHED[d];
+ return `<div class="card row"><div class="grow"><b>${k==='off'?'No pickup today (Sunday)':'Today · '+(k==='wet'?'Wet waste (green bin)':'Dry waste (blue bin)')}</b><small style="color:var(--mute)">Keep the bin at the gate by 7:00 am</small></div><span class="pill ${hh(S.me).picked?'ok':'due'}">${hh(S.me).picked?'Collected':'Awaiting'}</span></div>`}
+function citPay(){const h=hh(S.me);
+ return `<h2>Pay fee</h2><p style="color:var(--mute);margin-top:0">Choose months to pay. ₹${FEE} per month.</p>
+ <div class="card"><div class="chips" id="mchips">${h.paid.map((p,m)=>`<button class="chip" data-m="${m}" ${p?'disabled style="opacity:.45"':''} aria-pressed="${!p&&m<=CUR}">${MONTHS[m]}${p?' ✓':''}</button>`).join('')}</div>
+ <p class="note">Ticked months are already paid. You can also pay future months in advance.</p></div>
+ <div class="card row"><div class="grow"><b>Total</b><small style="color:var(--mute)" id="mcount"></small></div><span class="num" style="font-size:24px" id="mtotal"></span></div>
+ <button class="btn" data-act="paysel">Pay with UPI</button>
+ <h3>All receipts</h3><div class="card list">${S.payments.filter(p=>p.hh===h.id).reverse().map(rcptRow).join('')||'<div class="empty">No receipts yet.</div>'}</div>`}
+function citSched(){const d=NOW.getDay(),L=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ return `<h2>Pickup schedule</h2><div class="card"><div class="week">${SCHED.map((k,i)=>`<div class="${k==='dry'?'dry':k==='off'?'off':''} ${i===d?'today':''}"><i>${L[i]}</i>${k==='off'?'—':k==='wet'?'Wet':'Dry'}</div>`).join('')}</div>
+ <p class="note">Vehicle reaches Ward ${hh(S.me).ward} between 7:00 and 9:30 am.</p></div>
+ <h3>Segregation guide</h3>
+ <div class="card list"><div class="item"><span class="pill ok">Green bin</span><div class="grow"><b>Wet waste</b><small>Food scraps, vegetable peels, tea leaves, flowers</small></div></div>
+ <div class="item"><span class="pill" style="background:light-dark(#e3ecf7,#1a2a3d)">Blue bin</span><div class="grow"><b>Dry waste</b><small>Paper, plastic, bottles, cartons, metal</small></div></div>
+ <div class="item"><span class="pill due">Hand over</span><div class="grow"><b>Hazardous</b><small>Batteries, bulbs, sanitary waste — wrapped, given separately</small></div></div></div>`}
+let ctype='Missed pickup';
+function citHelp(){const mine=S.complaints.filter(c=>c.hh===S.me);
+ return `<h2>Raise a complaint</h2><form class="card" id="cform">
+ <label>Issue</label><div class="chips">${['Missed pickup','Overflowing bin','Sakhi not visited','Wrong fee charged','Other'].map(t=>`<button type="button" class="chip" data-ct="${t}" aria-pressed="${t===ctype}">${t}</button>`).join('')}</div>
+ <label for="ctext">Details</label><textarea id="ctext" placeholder="Describe the problem and the nearest landmark" required></textarea>
+ <label for="cphoto">Photo (optional)</label><input type="file" id="cphoto" accept="image/*">
+ <button class="btn" style="margin-top:14px">Submit complaint</button></form>
+ <h3>My complaints</h3><div class="card list">${mine.length?mine.slice().reverse().map(compRow).join(''):'<div class="empty">No complaints raised.</div>'}</div>`}
+const stCls=s=>s==='Resolved'?'ok':'due';
+const compRow=c=>`<div class="item"><div class="grow"><b>${esc(c.type)}</b><small>${esc(c.id)} · Ward ${c.ward} · ${esc(c.date)}</small><br><small>${esc(c.text)}</small></div><span class="pill ${stCls(c.status)}">${esc(c.status)}</span></div>`;
+
+/* ---------- sakhi ---------- */
+let q='',flt='all';
+function sakRoute(){const w=S.sakhiWard,all=S.households.filter(h=>h.ward===w);
+ const list=all.filter(h=>(flt==='all'||(flt==='due'?dueMonths(h).length:!dueMonths(h).length))&&(h.name+h.id).toLowerCase().includes(q.toLowerCase()));
+ const dueSum=all.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
+ return `<p style="margin:0;color:var(--mute)">Sakhi: ${esc(user().name||'')}</p><div class="row"><h2 class="grow">Ward ${w} households</h2><select id="sw" aria-label="Ward" style="width:auto">${[1,2,3,4,5,6].map(n=>`<option ${n===w?'selected':''} value="${n}">Ward ${n}</option>`).join('')}</select></div>
+ <div class="grid2" style="margin-bottom:12px"><div class="stat"><b>₹${dueSum}</b><span>pending in ward</span></div><div class="stat"><b>₹${S.collectedToday}</b><span>collected today</span></div></div>
+ <input id="sq" placeholder="Search name or holding ID" value="${esc(q)}" aria-label="Search">
+ <div class="chips" style="margin:10px 0">${[['all','All'],['due','Due'],['paid','Paid']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('')}</div>
+ <div class="card list">${list.map(h=>{const d=dueMonths(h);return `<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)} · ${h.picked?'Waste collected':'Pickup pending'} · ${esc(h.phone)}</small> ${mapLink(h.loc)}</div>
+  ${d.length?`<button class="btn" style="width:auto;min-height:44px" data-collect="${h.id}">Collect ₹${d.length*FEE}</button>`:'<span class="pill ok">Paid</span>'}</div>`}).join('')||'<div class="empty">No households match.</div>'}</div>`}
+function sakDone(){const w=S.sakhiWard,all=S.households.filter(h=>h.ward===w),n=all.filter(h=>h.picked).length;
+ return `<h2>Today's pickups · Ward ${w}</h2><div class="card"><div class="row"><b class="grow">${n} of ${all.length} homes</b><span class="num">${Math.round(n/all.length*100)}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${n/all.length*100}%"></i></div></div>
+ <div class="card list">${all.map(h=>`<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)}</small></div><button class="chip" data-pick="${h.id}" aria-pressed="${h.picked}">${h.picked?'✓ Collected':'Mark collected'}</button></div>`).join('')}</div>`}
+
+/* ---------- admin ---------- */
+function admDash(){const H=S.households,tot=H.length,paidNow=H.filter(h=>h.paid[CUR]).length,pend=H.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
+ const coll=H.reduce((a,h)=>a+h.paid.filter((p,m)=>p&&m<=CUR).length*FEE,0),open=S.complaints.filter(c=>c.status!=='Resolved').length;
+ return `<h2>${Math.round(paidNow/tot*100)}% of homes paid for ${MONTHS[CUR]}</h2>
+ <div class="grid2"><div class="stat"><b>₹${coll.toLocaleString('en-IN')}</b><span>collected ${YR} to date</span></div><div class="stat"><b>₹${pend.toLocaleString('en-IN')}</b><span>pending dues</span></div>
+ <div class="stat"><b>${tot}</b><span>registered homes</span></div><div class="stat"><b>${open}</b><span>open complaints</span></div></div>
+ <h3>${MONTHS[CUR]} payment by ward</h3><div class="card">${wardRows()}</div>
+ <h3>Latest app payments</h3><div class="card list">${S.payments.slice(-5).reverse().map(p=>`<div class="item"><div class="grow"><b>${esc(hh(p.hh).name)}</b><small>${esc(p.id)} · ${esc(p.by)} · ${esc(p.mode)}</small></div><span class="num">₹${p.amt}</span></div>`).join('')||'<div class="empty">No app payments yet. Pay as Citizen or collect as Sakhi.</div>'}</div>
+ <p class="note">Prototype with sample households. Data stays on this device.</p>
+ <button class="btn lite" data-act="reset" style="margin-top:10px">Reset sample data</button>`}
+function wardRows(){return [1,2,3,4,5,6].map(w=>{const H=S.households.filter(h=>h.ward===w),p=H.filter(h=>h.paid[CUR]).length,pc=Math.round(p/H.length*100);
+ return `<div style="margin:8px 0"><div class="row"><b class="grow">Ward ${w}</b><small style="color:var(--mute)">${p}/${H.length} homes</small><span class="num" style="width:3em">${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')}
+function admWards(){return `<h2>Defaulters</h2><div class="card list">${S.households.filter(h=>dueMonths(h).length).sort((a,b)=>dueMonths(b).length-dueMonths(a).length).map(h=>`<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)} · Ward ${h.ward} · ${esc(h.phone)}</small> ${mapLink(h.loc)}</div><span class="pill due">₹${dueMonths(h).length*FEE}</span></div>`).join('')||'<div class="empty">No defaulters. 🎉</div>'}</div>
+ <button class="btn lite" data-act="remind">Send SMS reminder to all defaulters</button>`}
+function admComp(){return `<h2>Complaints</h2><div class="card list">${S.complaints.slice().reverse().map(c=>`<div class="item" style="flex-wrap:wrap"><div class="grow"><b>${esc(c.type)}</b><small>${esc(c.id)} · Ward ${c.ward} · ${esc(hh(c.hh)?.name||'')} · ${esc(c.date)}</small><br><small>${esc(c.text)}</small></div>
+ <select data-cs="${c.id}" aria-label="Status" style="width:auto;min-height:40px">${['Open','In progress','Resolved'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div>`}
+
+/* ---------- payment sheet ---------- */
+let pending=null;
+/* UPI payee — replace with LMB's real merchant UPI ID before going live */
+const UPI={pa:'lmb.demo@notreal',pn:'Lakhipur Municipal Board'};
+const APPS=[['PhonePe','phonepe://pay?','#5f259f'],['Google Pay','tez://upi/pay?','#1a73e8'],['Paytm','paytmmp://pay?','#00b9f1'],['BHIM / any UPI app','upi://pay?','#0f5b4a']];
+function upiQuery(p){return new URLSearchParams({pa:UPI.pa,pn:UPI.pn,am:p.amt.toFixed(2),cu:'INR',tr:p.ref,tn:`LMB fee ${p.id} ${p.months.map(m=>MONTHS[m]).join(' ')}`}).toString().replace(/\+/g,'%20')}
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<p class="note">QR could not be drawn.</p>'}}
+function openPay(id,months,by){const h=hh(id),amt=months.length*FEE;pending={id,months,by,amt,ref:'LMB'+Date.now().toString().slice(-9)};
+ const isSak=by!=='Citizen',qs=upiQuery(pending);
+ $('sheetBody').innerHTML=`<h2>Pay ₹${amt}</h2><p style="margin-top:0;color:var(--mute)">${esc(h.name)} · ${esc(h.id)} · ${months.map(m=>MONTHS[m]).join(', ')}</p>
+ ${isSak?'':`<h3 style="margin-top:4px">Pay with a UPI app</h3><div class="apps">${APPS.map(([n,u,c])=>`<a class="upi" href="${u}${qs}" data-app="${n}"><span style="background:${c}">${n[0]}</span>${n}</a>`).join('')}</div>
+ <p class="note">Opens the app with amount and LMB's UPI ID filled in. Works on a phone with the app installed.</p>
+ <h3>Or scan the QR</h3>`}
+ <div class="qrbox">${qrSvg('upi://pay?'+qs)}</div>
+ <p class="note" style="text-align:center;margin-top:4px">${isSak?'Show this QR to the household to scan':'Scan from another phone, or save a screenshot and open it in your UPI app'}</p>
+ <div class="row" style="background:var(--soft);border-radius:12px;padding:6px 6px 6px 12px"><span class="grow" style="overflow-wrap:anywhere"><small style="color:var(--mute)">UPI ID</small><br><b>${esc(UPI.pa)}</b></span><button class="btn lite" style="width:auto;background:var(--card)" data-act="copyupi">Copy</button></div>
+ <form id="utrf" novalidate style="margin-top:14px"><label for="utr">After paying, enter the 12-digit UTR / transaction ID <span class="req">*</span></label>
+ <input id="utr" inputmode="numeric" maxlength="12" placeholder="e.g. 433112345678"><div class="err" id="uerr"></div>
+ <button class="btn" style="margin-top:10px">${isSak?'Confirm UPI payment received':'I have paid — confirm'}</button></form>
+ ${isSak?`<button class="btn acc" style="margin-top:8px" data-act="confirm" data-mode="Cash">Received in cash</button>`:''}
+ <p class="note" style="color:var(--acc)">Demo UPI ID — payments will fail and no money moves. Replace it with LMB's real UPI ID before launch.</p>
+ <button class="btn lite" style="margin-top:4px;background:none" data-act="close">Cancel</button>`;
+ $('sheet').classList.add('open')}
+function confirmPay(mode,utr){const {id,months,by,amt}=pending,h=hh(id);months.forEach(m=>h.paid[m]=true);
+ const r={id:'RCP'+Date.now().toString().slice(-7),hh:id,months,amt,mode,utr:utr||'',by,date:NOW.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+ S.payments.push(r);if(by!=='Citizen')S.collectedToday+=amt;save();
+ $('sheetBody').innerHTML=`<div class="receipt"><span class="stamp" style="top:10px;right:10px">PAID</span><b style="font-size:18px">Lakhipur Municipal Board</b><br><small style="color:var(--mute)">Garbage collection fee receipt · DEMO, not valid</small>
+ <dl><dt>Receipt</dt><dd>${esc(r.id)}</dd><dt>Holding</dt><dd>${esc(h.id)}</dd><dt>Name</dt><dd>${esc(h.name)}</dd><dt>Months</dt><dd>${esc(months.map(m=>MONTHS[m]).join(', '))} ${YR}</dd><dt>Mode</dt><dd>${esc(mode)}</dd>${r.utr?`<dt>UTR</dt><dd>${esc(r.utr)}</dd>`:''}<dt>Collected by</dt><dd>${esc(by)}</dd><dt>Amount</dt><dd style="font-size:20px">₹${amt}</dd></dl></div>
+ <p class="note">An SMS receipt would be sent to ${esc(h.phone)} in the live app.</p>
+ <button class="btn" data-act="close" style="margin-top:12px">Done</button>`;
+ render()}
+
+/* ---------- render & events ---------- */
+const VIEWS={login:authView,me:citMe,home:citHome,pay:citPay,sched:citSched,help:citHelp,route:sakRoute,done:sakDone,dash:admDash,wards:admWards,comp:admComp};
+function render(){if(!S.session&&tab!=='login'){tab='login';nav()}$('view').innerHTML=VIEWS[tab]();if(tab==='pay')sumSel()}
+function sumSel(){const sel=[...document.querySelectorAll('#mchips .chip[aria-pressed=true]:not(:disabled)')];$('mtotal').textContent='₹'+sel.length*FEE;$('mcount').textContent=sel.length+' month'+(sel.length===1?'':'s')+' selected';document.querySelector('[data-act=paysel]').disabled=!sel.length}
+
+const logout=()=>{S.session=null;save();mode='in';go('login')};
+$('logout').addEventListener('click',logout);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tab)return go(d.tab);
+ if(d.demo){$('ie').value=d.demo;$('ip').value='demo123';return doSignIn(d.demo,'demo123')}
+ if(d.m){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return sumSel()}
+ if(d.ct){ctype=d.ct;document.querySelectorAll('[data-ct]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(d.f){flt=d.f;return render()}
+ if(d.collect){const h=hh(d.collect);return openPay(h.id,dueMonths(h),'Sakhi, Ward '+S.sakhiWard)}
+ if(d.pick){const h=hh(d.pick);h.picked=!h.picked;save();return render()}
+ switch(d.act){
+  case 'copyupi':try{navigator.clipboard.writeText(UPI.pa).then(()=>toast('UPI ID copied'),()=>toast('Copy blocked — note the UPI ID'))}catch(err){toast('Copy blocked — note the UPI ID')}return;
+  case 'toup':mode='up';gps=null;gpsMsg='';return render();
+  case 'toin':mode='in';return render();
+  case 'forgot':return toast('A reset link would be emailed in the live app (demo).');
+  case 'gps':return getGPS(()=>keepForm(render));
+  case 'manloc':{const la=parseFloat($('mlat').value),ln=parseFloat($('mlng').value);
+   if(!(la>=-90&&la<=90&&ln>=-180&&ln<=180)||isNaN(la)||isNaN(ln)){$('gerr').textContent='Enter valid latitude and longitude.';return}
+   gps={lat:la,lng:ln,src:'Entered manually'};gpsMsg='';return keepForm(render)}
+  case 'regps':return getGPS(()=>{if(gps){const h=hh(S.me);h.loc=gps;gps=null;save();toast('Location updated')}render()});
+  case 'logout2':return logout();
+  case 'paynow':return openPay(S.me,dueMonths(hh(S.me)),'Citizen');
+  case 'paysel':return openPay(S.me,[...document.querySelectorAll('#mchips .chip[aria-pressed=true]:not(:disabled)')].map(x=>+x.dataset.m),'Citizen');
+  case 'confirm':return confirmPay(d.mode);
+  case 'close':$('sheet').classList.remove('open');return render();
+  case 'remind':return toast(`Reminder queued for ${S.households.filter(h=>dueMonths(h).length).length} households (demo)`);
+  case 'reset':{const se=S.session;S=structuredClone(DEF);S.session=S.users.some(u=>u.email===se)?se:null;save();toast('Sample data restored');return S.session?startSession():go('login')}
+ }});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').classList.remove('open')}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('sq');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='sw'){S.sakhiWard=+t.value;save();render()}
+ if(t.dataset.cs){S.complaints.find(c=>c.id===t.dataset.cs).status=t.value;save();toast('Status updated')}});
+document.addEventListener('submit',e=>{if(e.target.id==='utrf'){e.preventDefault();const v=$('utr').value.replace(/\D/g,'');
+  if(!/^\d{12}$/.test(v)){$('utr').setAttribute('aria-invalid','true');$('uerr').textContent='UTR must be 12 digits. Find it in your UPI app under payment details.';return}
+  if(S.payments.some(p=>p.utr===v)){$('uerr').textContent='This UTR has already been used for another receipt.';return}
+  return confirmPay('UPI',v)}
+ if(e.target.id==='fin'){e.preventDefault();return doSignIn($('ie').value,$('ip').value)}
+ if(e.target.id==='fup'){e.preventDefault();return doSignUp()}
+ if(e.target.id!=='cform')return;e.preventDefault();const txt=$('ctext').value.trim();if(!txt)return;
+ S.complaints.push({id:'C-'+(2042+S.complaints.length),hh:S.me,type:ctype,text:txt,ward:hh(S.me).ward,status:'Open',date:NOW.toLocaleDateString('en-IN',{day:'numeric',month:'short'})});
+ save();toast('Complaint registered. LMB will respond within 48 hours.');render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('open')});
+
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(S.session&&user())startSession();else{S.session=null;go('login')}
+}
+</script>
+</body>
+</html>
