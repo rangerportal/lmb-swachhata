@@ -9,6 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <script src="qrcode.js"></script>
+<script src="data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -130,29 +131,12 @@ const ic={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',pay:'M
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[k]}"/></svg>`;
 
 /* ---------- sample data (prototype) ---------- */
-const NAMES=['Ratan Das','Fatema Begum','Bikash Nath','Anjali Sinha','Abdul Karim','Sumi Paul','Prodip Roy','Nasrin Laskar','Gopal Debnath','Mitali Dey','Jamal Uddin','Rina Singha','Sanjib Barman','Moumita Chanda','Hasan Ali','Dipali Kar','Manoj Nath','Shahana Barbhuiya','Tapan Sutradhar','Puja Sharma','Rafiq Ahmed','Lakshmi Rajbongshi','Utpal Malakar','Sabina Yasmin'];
-const DEF={wards:[[1,'Sample: Smt. Rina Paul'],[2,'Sample: Shri Abdul Hannan'],[3,'Sample: Shri Biplab Nath'],[4,'Sample: Smt. Mamata Sinha'],[5,'Sample: Shri Joydeep Das'],[6,'Sample: Smt. Rehana Begum']].map(([n,wc])=>({n,wc})),
- settings:{fee:50,upi:'lmb.demo@notreal',payee:'Lakhipur Municipal Board'},
- users:[
-  {email:'ratan@demo.in',hash:'54922572f5bd9b8a9a0d49ba09a5fd842737e752cbf71080774c99ea85bb4513',role:'cit',hh:'LMB-0101'},
-  {email:'sakhi@lmb.demo',hash:'b166b6cce027b1e9bf5e4f1f8ca0f8a72b597bb062ded01d2e7f4c97806903bc',role:'sak',name:'Rumi Das',ward:1},
-  {email:'wc1@lmb.demo',hash:'9efb3bbdf6f2a70d7bbfc3790c4e0f830fc860b0398fd2b1c9e633debfa2a571',role:'wc',name:'Sample: Smt. Rina Paul',ward:1},
-  {email:'office@lmb.demo',hash:'e5e7ac3c1a73c047e4c3dc6ca2d183ffbf436656456fd4df03fe8cd952660063',role:'adm',name:'LMB Office'}],session:null,
- households:NAMES.map((n,i)=>({id:'LMB-'+String(101+i).padStart(4,'0'),name:n,ward:1+(i%6),phone:'98'+String(54012300+i*731).slice(0,8),
-  loc:{lat:+(24.79+((i*37)%40)/2000).toFixed(5),lng:+(93.02+((i*53)%40)/2000).toFixed(5),src:'Sample'},paid:[...Array(12)].map((_,m)=>m<=CUR-(i%4===0?3:i%3===0?2:i%2?0:1)),picked:i%5===0})),
- payments:[],complaints:[
-  {id:'C-2041',hh:'LMB-0103',type:'Missed pickup',text:'Vehicle did not come on Tuesday.',ward:3,status:'Open',date:'24 Nov'},
-  {id:'C-2038',hh:'LMB-0110',type:'Overflowing bin',text:'Bin near Lakhipur bazaar overflowing.',ward:4,status:'In progress',date:'22 Nov'},
-  {id:'C-2031',hh:'LMB-0115',type:'Sakhi not visited',text:'Fee not collected for two months.',ward:3,status:'Resolved',date:'18 Nov'}],
- me:'LMB-0101',sakhiWard:1,collectedToday:0};
-let S;try{S=JSON.parse(localStorage.getItem('lmb-state-v3'))}catch(e){}
-if(!S||!S.users||!S.wards)S=structuredClone(DEF);
+const DEF=LMB_DEF(NOW);
+let S=lmbLoad(NOW);
 FEE=S.settings.fee;
-const save=()=>{try{localStorage.setItem('lmb-state-v3',JSON.stringify(S))}catch(e){}};
+const save=()=>lmbSave(S);
 const user=()=>S.users.find(u=>u.email===S.session);
-async function hashPw(email,pw){const t=email+':'+pw;
- try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
- catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h.toString(16)}}
+
 const mapUrl=l=>`https://www.google.com/maps?q=${l.lat},${l.lng}`;
 const mapLink=l=>l?`<a class="map" href="${mapUrl(l)}" target="_blank" rel="noopener">Map ↗</a>`:'';
 const hh=id=>S.households.find(h=>h.id===id);
@@ -227,8 +211,9 @@ async function doSignUp(){document.querySelectorAll('#fup [aria-invalid]').forEa
 async function doSignIn(em,pw){const u=S.users.find(x=>x.email===em.trim().toLowerCase());
  if(!u||u.hash!==await hashPw(u.email,pw)){$('ierr').textContent='Email or password is incorrect.';return}
  if(u.active===false){$('ierr').textContent='This login is disabled. Contact the LMB office.';return}
+ if(u.role==='wrk'){$('ierr').innerHTML='Workers use the <a href="worker/" style="color:inherit">LMB Worker app</a>.';return}
  S.session=u.email;save();startSession()}
-function startSession(){const u=user();if(!u||u.active===false){S.session=null;return go('login')}
+function startSession(){const u=user();if(!u||u.active===false||!TABS[u.role]){S.session=null;return go('login')}
  role=u.role;if(u.hh)S.me=u.hh;if(u.ward)S.sakhiWard=u.ward;go(TABS[role][0][0])}
 
 /* ---------- profile ---------- */
@@ -301,7 +286,7 @@ const wcName=n=>ward(n)?.wc||'Not assigned';
 const wardOpts=(sel,ph)=>(ph?`<option value="">${ph}</option>`:'')+S.wards.map(w=>`<option value="${w.n}" ${+sel===w.n?'selected':''}>Ward ${w.n} · ${esc(w.wc||'No commissioner')}</option>`).join('');
 const scope=()=>{const u=user();return u&&u.role==='wc'?u.ward:null};
 const sakhisOf=n=>S.users.filter(u=>u.role==='sak'&&u.ward===n&&u.active!==false).map(u=>u.name).join(', ')||'None';
-const ROLE={cit:'Citizen',sak:'Swachhata Sakhi',wc:'Ward Commissioner',adm:'LMB Office'};
+const ROLE={cit:'Citizen',sak:'Swachhata Sakhi',wrk:'Worker',wc:'Ward Commissioner',adm:'LMB Office'};
 const genPw=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
 const sheet=html=>{$('sheetBody').innerHTML=html;$('sheet').classList.add('open')};
 const closeSheet=()=>{$('sheet').classList.remove('open')};
@@ -315,8 +300,19 @@ function admDash(){const H=S.households,tot=H.length||1,paidNow=H.filter(h=>h.pa
  <div class="grid2"><div class="stat"><b>₹${paidAll.toLocaleString('en-IN')}</b><span>fees paid ${YR} to date</span></div><div class="stat"><b>₹${pend.toLocaleString('en-IN')}</b><span>pending dues</span></div>
  <div class="stat"><b>${H.length}</b><span>registered homes</span></div><div class="stat"><b>${open}</b><span>open complaints</span></div></div>
  <h3>${MONTHS[CUR]} payment by ward</h3><div class="card">${wardRows()}</div>
+ <h3>Workers · ${MONTHS[CUR]} pickups</h3><div class="card list">${workerRows()}</div>
  <h3>Latest app payments</h3><div class="card list">${S.payments.slice(-5).reverse().map(payRow).join('')||'<div class="empty">No app payments yet.</div>'}</div>
- <p class="note">Prototype with sample households. Data stays on this device.</p>`}
+ <p class="note">Prototype with sample households. Data stays on this device. Workers use the <a href="worker/" style="color:var(--pri2)">LMB Worker app</a>.</p>`}
+function workerStats(w,m){const homes=S.households.filter(h=>h.ward===w.ward).length,today=isoDate(NOW);
+ const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();let wd=0;for(let i=1;i<=n;i++){const d=m+'-'+pad2(i);if(d<=today&&new Date(d+'T12:00').getDay()!==0)wd++}
+ const done=S.pickups.filter(p=>p.w===w.email&&p.d.startsWith(m)&&p.s==='done').length;return {pc:homes*wd?Math.round(done/(homes*wd)*100):0,done,homes,wd}}
+function workerRows(){const W=S.users.filter(u=>u.role==='wrk');if(!W.length)return '<div class="empty">No workers yet. Create worker logins under Logins.</div>';
+ const m=isoDate(NOW).slice(0,7),mName=x=>MONTHS[+x.slice(5)-1];
+ return W.map(w=>{const s=workerStats(w,m),subs=S.workMonths.filter(x=>x.w===w.email).sort((a,b)=>a.m<b.m?1:-1);
+  return `<div class="item" style="flex-wrap:wrap"><div class="grow"><b>${esc(w.name)}${w.active===false?' (disabled)':''}</b><small>Ward ${w.ward} · ${s.done} pickups · ${s.wd} working days</small>
+  <div class="bar" style="margin-top:6px"><i style="width:${s.pc}%"></i></div>
+  <small>${subs.length?subs.slice(0,3).map(x=>`✓ ${mName(x.m)} submitted${x.note?' — '+esc(x.note):''}`).join('<br>'):'No month submitted yet'}</small></div>
+  <span class="num">${s.pc}%</span>${subs.length?`<button class="chip" data-confirm="reopen" data-em="${esc(w.email)}" data-m="${esc(subs[0].m)}">Reopen ${mName(subs[0].m).slice(0,3)}</button>`:''}</div>`}).join('')}
 const payRow=p=>`<div class="item"><div class="grow"><b>${esc(hh(p.hh)?.name||p.hh)}</b><small>${esc(p.id)} · ${esc(p.by)} · ${esc(p.mode)}${p.utr?' · UTR '+esc(p.utr):''}</small></div><span class="num">₹${p.amt}</span></div>`;
 function wardRows(){return S.wards.map(w=>{const H=S.households.filter(h=>h.ward===w.n),p=H.filter(h=>h.paid[CUR]).length,pc=H.length?Math.round(p/H.length*100):0;
  return `<div style="margin:10px 0"><div class="row"><div class="grow"><b>Ward ${w.n}</b><br><small style="color:var(--mute)">Comm. ${esc(w.wc||'not assigned')}</small></div><small style="color:var(--mute)">${p}/${H.length} homes</small><span class="num" style="width:3em">${pc}%</span></div><div class="bar" style="margin-top:4px"><i style="width:${pc}%"></i></div></div>`}).join('')}
@@ -376,7 +372,7 @@ let uf='all';
 function usersView(){const me=S.session,list=S.users.filter(u=>uf==='all'||u.role===uf);
  return `<div class="row"><h2 class="grow">Logins</h2></div>
  <button class="btn" data-act="newlogin" style="margin-bottom:12px">+ Create login</button>
- <div class="chips" style="margin-bottom:10px">${[['all','All'],['wc','Commissioners'],['sak','Sakhis'],['adm','Office'],['cit','Citizens']].map(([k,l])=>`<button class="chip" data-uf="${k}" aria-pressed="${uf===k}">${l} ${k==='all'?S.users.length:S.users.filter(u=>u.role===k).length}</button>`).join('')}</div>
+ <div class="chips" style="margin-bottom:10px">${[['all','All'],['wc','Commissioners'],['sak','Sakhis'],['wrk','Workers'],['adm','Office'],['cit','Citizens']].map(([k,l])=>`<button class="chip" data-uf="${k}" aria-pressed="${uf===k}">${l} ${k==='all'?S.users.length:S.users.filter(u=>u.role===k).length}</button>`).join('')}</div>
  <div class="card list">${list.map(u=>{const nm=u.role==='cit'?hh(u.hh)?.name:u.name;return `<div class="item"><div class="grow"><b>${esc(nm||u.email)}${u.email===me?' (you)':''}</b><small style="overflow-wrap:anywhere">${esc(u.email)}${u.ward?' · Ward '+u.ward:''}${u.hh?' · '+esc(u.hh):''}</small><br>
   <span class="pill ${u.active===false?'due':'ok'}">${ROLE[u.role]}${u.active===false?' · disabled':''}</span></div><button class="chip" data-manage="${esc(u.email)}">Manage</button></div>`}).join('')||'<div class="empty">No logins.</div>'}</div>`}
 function newLoginSheet(r){r=r||'wc';const pw=genPw();
@@ -495,6 +491,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   switch(d.confirm){
    case 'delhh':S.households=S.households.filter(h=>h.id!==d.id);S.users=S.users.filter(u=>u.hh!==d.id);save();closeSheet();toast('Household deleted');return render();
    case 'deluser':{const u=S.users.find(x=>x.email===d.em);if(u.role==='wc'&&ward(u.ward)?.wc===u.name)ward(u.ward).wc='';S.users=S.users.filter(x=>x.email!==d.em);save();closeSheet();toast('Login deleted');return render()}
+   case 'reopen':S.workMonths=S.workMonths.filter(x=>!(x.w===d.em&&x.m===d.m));save();toast('Month reopened for the worker');return render();
    case 'delward':S.wards=S.wards.filter(w=>w.n!==+d.wn);save();toast('Ward removed');return render();
    case 'reset':{const se=S.session;S=structuredClone(DEF);FEE=S.settings.fee;S.session=S.users.some(u=>u.email===se)?se:null;save();toast('Sample data restored');return S.session?startSession():go('login')}
   }}
@@ -552,6 +549,9 @@ document.addEventListener('submit',e=>{if(e.target.id==='utrf'){e.preventDefault
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('open')});
 
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+const reload=()=>{S=lmbLoad(NOW);FEE=S.settings.fee;if(!$('sheet').classList.contains('open')&&!document.activeElement?.matches('input,textarea,select'))render()};
+addEventListener('storage',ev=>{if(ev.key===LMB_KEY)reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload()});
 if(S.session&&user())startSession();else{S.session=null;go('login')}
 }
 </script>

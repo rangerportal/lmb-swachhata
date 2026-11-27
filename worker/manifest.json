@@ -1,0 +1,12 @@
+{
+  "name": "LMB Worker – Lakhipur Municipal Board",
+  "short_name": "LMB Worker",
+  "description": "Daily door-to-door pickup register and monthly completion for LMB sanitation workers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f1ea",
+  "theme_color": "#1f3d35",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

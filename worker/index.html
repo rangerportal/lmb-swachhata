@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3d35">
+<title>LMB Worker App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../data.js"></script>
+<style>
+/* VOICE: field tool for sanitation workers — big, plain, quick to tap in sunlight
+   IDEA: the paper attendance/pickup register a supervisor signs each month
+   PICTURE: the month register grid and the day's house list are the picture
+   COLOUR+TYPE: deep work-green, paper ground, safety-orange accent; Hind Siliguri
+   LAYOUT: one phone column, sticky header, three bottom tabs */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ea,#0d1613);--card:light-dark(#fffdf7,#15231f);--ink:light-dark(#16231f,#e7eee9);
+--mute:light-dark(#5b6a64,#9db1a9);--line:light-dark(#e0dacb,#26392f);--pri:#1f3d35;--pri2:light-dark(#1f3d35,#7fd0b3);
+--soft:light-dark(#dfece5,#183229);--acc:#f28c28;--accInk:light-dark(#a3540a,#f6b26b);--ok:light-dark(#1f7a4d,#6fd39b);--bad:light-dark(#b3361f,#f08a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:520px;margin:0 auto;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header svg{width:38px;height:38px;flex:none}
+header h1{font-size:17px;line-height:1.15;margin:0}
+header small{display:block;font-size:13px;opacity:.85}
+.hbtn{margin-left:auto;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 12px;color:#fff;min-height:40px;font-size:14px;cursor:pointer}
+.demo-band{background:var(--acc);color:#1b1205;text-align:center;font-size:13px;padding:4px 8px;font-weight:600}
+main{padding:16px 16px 100px}
+h2{font-size:22px;line-height:1.15;margin:4px 0 12px;text-wrap:balance}
+h3{font-size:16px;margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero{background:var(--pri);color:#fff;border:0}
+.hero .big{font-size:clamp(36px,11vw,52px);font-weight:700;line-height:1}
+.hero p{margin:0;opacity:.9}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:600;cursor:pointer;width:100%;font-size:16px}
+.btn.lite{background:var(--soft);color:var(--pri2)}
+.btn.acc{background:var(--acc);color:#1b1205}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:12px;display:flex}
+.bar i{display:block;height:100%}
+.bar .d{background:#7ee2b4}.bar .n{background:var(--acc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:8px;opacity:.95}
+.legend b{font-size:15px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
+.house{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.house:last-child{border-bottom:0}
+.house b{display:block;font-weight:600;line-height:1.25}
+.house small{color:var(--mute);font-size:13px}
+.acts{display:flex;gap:6px}
+.mk{min-width:64px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;padding:0 10px;font-size:15px}
+.mk.done[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.mk.na[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.mk:disabled{opacity:.55;cursor:not-allowed}
+a.map{color:var(--pri2);font-weight:600;font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.mnav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mnav h2{flex:1;margin:0;text-align:center}
+.mnav button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .hd{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
+.cal button{aspect-ratio:1/1.05;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-size:15px;font-weight:700;line-height:1.1}
+.cal button small{font-size:11px;font-weight:600}
+.cal .full{background:var(--ok);border-color:var(--ok);color:#fff}
+.cal .part{background:light-dark(#fde6cf,#3d2a14);border-color:var(--acc);color:var(--accInk)}
+.cal .none{background:light-dark(#f9ddd6,#3a1d17);color:var(--bad)}
+.cal .off,.cal .fut{color:var(--mute);background:transparent;border-style:dashed}
+.cal .today{outline:3px solid var(--acc);outline-offset:1px}
+.cal .empty{visibility:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:13px;padding:2px 10px;border-radius:99px;font-weight:600;white-space:nowrap;display:inline-block}
+.pill.ok{background:var(--soft);color:var(--ok)}.pill.warn{background:light-dark(#fde6cf,#3d2a14);color:var(--accInk)}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}
+.err{color:var(--bad);font-size:14px;margin-top:6px}
+.note{font-size:13px;color:var(--mute)}
+.link{background:none;border:0;color:var(--pri2);font-weight:600;cursor:pointer;text-decoration:underline;min-height:44px;padding:0}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs:has(div:empty){display:none}
+nav.tabs div{display:flex;width:100%;max-width:520px}
+nav.tabs button{flex:1;border:0;background:none;min-height:62px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current=true]{color:var(--pri2);font-weight:700}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.mk[aria-pressed=true]{animation:pop .18s ease-out}
+@keyframes pop{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.mk[aria-pressed=true]{animation:none}}
+.logo{width:76px;height:76px;margin:0 auto;border-radius:20px;background:var(--pri)}.logo svg{width:100%;height:100%;display:block}
+.demo{display:grid;gap:8px}.demo .btn{justify-content:flex-start;text-align:left}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#fff" fill-opacity=".14"/><rect x="92" y="196" width="196" height="130" rx="14" fill="#f3f1ea"/><path d="M288 236h66l56 52v38H288z" fill="#f3f1ea"/><circle cx="160" cy="336" r="34" fill="#f28c28"/><circle cx="358" cy="336" r="34" fill="#f28c28"/><path d="M152 248l28 28 52-56" fill="none" stroke="#1f3d35" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><h1>LMB Worker</h1><small>Lakhipur Municipal Board · Prototype</small></div>
+<button class="hbtn" id="logout" hidden>Log out</button>
+</header>
+<div class="demo-band">Prototype · sample data · data stays on this phone</div>
+<main id="view"></main>
+<nav class="tabs"><div id="tabs"></div></nav>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const NOW=new Date(),TODAY=isoDate(NOW);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)};
+const ic={day:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',cal:'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[k]}"/></svg>`;
+
+let S=lmbLoad(NOW);
+const save=()=>lmbSave(S);
+const me=()=>S.users.find(u=>u.email===S.wsession&&u.role==='wrk');
+const homes=()=>S.households.filter(h=>h.ward===me().ward);
+const mapLink=l=>l?`<a class="map" href="https://www.google.com/maps?q=${+l.lat},${+l.lng}" target="_blank" rel="noopener">Map ↗</a>`:'';
+const mkey=d=>d.slice(0,7);
+const submitted=m=>S.workMonths.find(x=>x.w===S.wsession&&x.m===m);
+const pick=(hid,d)=>S.pickups.find(p=>p.w===S.wsession&&p.hh===hid&&p.d===d);
+const isSun=d=>new Date(d+'T12:00').getDay()===0;
+const fmtDay=d=>{const x=new Date(d+'T12:00');return `${WD[x.getDay()]}, ${x.getDate()} ${MONTHS[x.getMonth()].slice(0,3)}`};
+function daysIn(m){const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();return [...Array(n)].map((_,i)=>m+'-'+pad2(i+1))}
+const workDays=m=>daysIn(m).filter(d=>!isSun(d)&&d<=TODAY);
+
+let tab='day',dsel=TODAY,msel=mkey(TODAY),q='',flt='all',lmode='in';
+
+/* ---------- auth ---------- */
+function loginView(){return `<div style="text-align:center;padding:10px 0"><div class="logo">${document.querySelector('header svg').outerHTML}</div><h2 style="margin-top:8px">Worker sign in</h2><p class="note" style="margin-top:-6px">Your login is created by the LMB office</p></div>
+ <form class="card" id="fin" novalidate>
+ <label for="ie">Email</label><input id="ie" type="email" inputmode="email" autocomplete="username">
+ <label for="ip">Password</label><input id="ip" type="password" autocomplete="current-password">
+ <div class="err" id="ierr"></div><button class="btn" style="margin-top:14px">Sign in</button></form>
+ <h3>Demo workers (password: demo123)</h3><div class="demo">
+ ${S.users.filter(u=>u.role==='wrk'&&/^worker\d+@lmb\.demo$/.test(u.email)).map(u=>`<button class="btn lite" data-demo="${esc(u.email)}">${esc(u.name)} · Ward ${u.ward}</button>`).join('')}</div>
+ <p class="note" style="margin-top:16px">Citizens, Sakhis and office staff use the <a href="../" style="color:var(--pri2)">main LMB Swachhata app</a>.</p>`}
+async function signIn(em,pw){em=em.trim().toLowerCase();const u=S.users.find(x=>x.email===em);
+ if(!u||u.hash!==await hashPw(u.email,pw)){$('ierr').textContent='Email or password is incorrect.';return}
+ if(u.role!=='wrk'){$('ierr').textContent='This is not a worker login. Use the main LMB Swachhata app.';return}
+ if(u.active===false){$('ierr').textContent='This login is disabled. Contact the LMB office.';return}
+ S.wsession=u.email;save();dsel=TODAY;msel=mkey(TODAY);go('day')}
+const logout=()=>{S.wsession=null;save();go('login')};
+
+/* ---------- day register ---------- */
+function dayView(){const u=me(),H=homes(),m=mkey(dsel),sub=submitted(m),fut=dsel>TODAY,sun=isSun(dsel),locked=!!sub||fut;
+ const st=H.map(h=>pick(h.id,dsel)?.s||''),done=st.filter(s=>s==='done').length,na=st.filter(s=>s==='na').length,pend=H.length-done-na,tot=H.length||1;
+ const list=H.filter((h,i)=>(flt==='all'||(flt==='pend'?!st[i]:st[i]===flt))&&(h.name+h.id).toLowerCase().includes(q.toLowerCase()));
+ return `<div class="mnav"><button data-shift="-1" aria-label="Previous day">‹</button><h2 style="font-size:19px">${dsel===TODAY?'Today · ':''}${fmtDay(dsel)}</h2><button data-shift="1" aria-label="Next day" ${dsel>=TODAY?'disabled style="opacity:.4"':''}>›</button></div>
+ <div class="card hero"><p>Ward ${u.ward} · ${esc(u.name)}</p><div class="big">${done}<span style="font-size:22px;opacity:.8"> / ${H.length} homes</span></div>
+ <div class="bar" aria-hidden="true"><i class="d" style="width:${done/tot*100}%"></i><i class="n" style="width:${na/tot*100}%"></i></div>
+ <div class="legend"><span><b>${done}</b> collected</span><span><b>${na}</b> not available</span><span><b>${pend}</b> pending</span></div></div>
+ ${sub?`<div class="lock">🔒<span>${MONTHS[+m.slice(5)-1]} was submitted as completed. Ask the LMB office to reopen it for changes.</span></div>`:''}
+ ${sun&&!sub?`<div class="lock">Sunday is a weekly off. You can still mark pickups if you worked today.</div>`:''}
+ ${!locked&&pend?`<button class="btn acc" data-confirm="alldone" style="margin-bottom:12px">Mark all ${pend} pending as collected</button>`:''}
+ <input id="q" placeholder="Search name or holding no." value="${esc(q)}" aria-label="Search">
+ <div class="chips" style="margin:10px 0">${[['all','All'],['pend','Pending'],['done','Collected'],['na','Not available']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('')}</div>
+ <div class="card" style="padding-block:4px">${list.map(h=>{const p=pick(h.id,dsel);return `<div class="house"><div><b>${esc(h.name)}</b><small>${esc(h.id)}${p?' · '+(p.s==='done'?'collected':'not available')+' '+esc(p.at):''}</small> ${mapLink(h.loc)}</div>
+  <div class="acts"><button class="mk done" data-mark="${esc(h.id)}" data-s="done" aria-pressed="${p?.s==='done'}" ${locked?'disabled':''} aria-label="Collected">✓ Done</button><button class="mk na" data-mark="${esc(h.id)}" data-s="na" aria-pressed="${p?.s==='na'}" ${locked?'disabled':''} aria-label="Not available">✕</button></div></div>`}).join('')||'<p class="note" style="text-align:center">No homes match.</p>'}</div>
+ <p class="note">✓ Done = waste collected. ✕ = house locked, no bin, or waste not given. Tap again to undo.</p>`}
+function mark(hid,s){const p=pick(hid,dsel),t=new Date(),at=pad2(t.getHours())+':'+pad2(t.getMinutes());
+ if(p&&p.s===s)S.pickups.splice(S.pickups.indexOf(p),1);else if(p){p.s=s;p.at=at}else S.pickups.push({w:S.wsession,hh:hid,d:dsel,s,at});
+ if(dsel===TODAY){const h=S.households.find(x=>x.id===hid);if(h)h.picked=pick(hid,dsel)?.s==='done'}
+ save();render()}
+
+/* ---------- month register ---------- */
+function monthView(){const u=me(),H=homes(),days=daysIn(msel),wd=workDays(msel),sub=submitted(msel);
+ const P=S.pickups.filter(p=>p.w===S.wsession&&mkey(p.d)===msel);
+ const doneN=P.filter(p=>p.s==='done').length,poss=H.length*wd.length,pc=poss?Math.round(doneN/poss*100):0;
+ const first=new Date(msel+'-01T12:00').getDay(),isCur=msel===mkey(TODAY),ended=msel<mkey(TODAY);
+ const remaining=isCur?daysIn(msel).filter(d=>d>TODAY&&!isSun(d)).length:0;
+ const per=d=>{const ds=P.filter(p=>p.d===d&&p.s==='done').length;return ds};
+ return `<div class="mnav"><button data-mshift="-1" aria-label="Previous month">‹</button><h2>${MONTHS[+msel.slice(5)-1]} ${msel.slice(0,4)}</h2><button data-mshift="1" aria-label="Next month" ${isCur?'disabled style="opacity:.4"':''}>›</button></div>
+ <div class="stats"><div class="stat"><b>${pc}%</b><span>completion</span></div><div class="stat"><b>${doneN}</b><span>pickups done</span></div><div class="stat"><b>${wd.length}</b><span>working days${isCur?' so far':''}</span></div></div>
+ <div class="card"><div class="cal">${WD.map(d=>`<div class="hd">${d[0]}</div>`).join('')}${'<div class="empty"></div>'.repeat(first)}
+ ${days.map(d=>{const n=per(d),dd=+d.slice(8),fut=d>TODAY,sun=isSun(d);let c=fut?'fut':sun&&!n?'off':n>=H.length?'full':n?'part':'none';
+  return `<button class="${c} ${d===TODAY?'today':''}" data-day="${d}" ${fut?'disabled':''} aria-label="${fmtDay(d)}: ${n} of ${H.length}">${dd}<small>${fut?'':sun&&!n?'off':n+'/'+H.length}</small></button>`}).join('')}</div>
+ <p class="note" style="margin-bottom:0">Tap a day to open its register. Green = all homes, orange = some, red = none.</p></div>
+ <h3>House-wise for the month</h3><div class="card" style="padding:8px 12px"><table><thead><tr><th>Home</th><th class="n">Done</th><th class="n">✕</th><th class="n">Missed</th></tr></thead><tbody>
+ ${H.map(h=>{const d=P.filter(p=>p.hh===h.id&&p.s==='done').length,n=P.filter(p=>p.hh===h.id&&p.s==='na').length,miss=Math.max(0,wd.length-d-n);
+  return `<tr><td>${esc(h.name)}<br><small class="note">${esc(h.id)}</small></td><td class="n">${d}/${wd.length}</td><td class="n">${n}</td><td class="n" style="color:${miss?'var(--bad)':'inherit'}">${miss}</td></tr>`}).join('')}</tbody></table></div>
+ <h3>Monthly completion</h3>
+ ${sub?`<div class="card"><span class="pill ok">✓ Submitted as completed</span><p style="margin:8px 0 0">Submitted on ${new Date(sub.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} with ${pc}% completion.${sub.note?'<br>Note: '+esc(sub.note):''}</p><p class="note">The register for this month is locked. The LMB office can see it.</p></div>`
+ :`<form class="card" id="fsub" novalidate><p style="margin-top:0">Submit ${MONTHS[+msel.slice(5)-1]} as completed when all days are marked. This locks the register and sends it to the LMB office.</p>
+  ${remaining?`<p class="pill warn">${remaining} working day${remaining>1?'s':''} still left this month</p>`:''}
+  <label for="snote">Note for office (optional)</label><textarea id="snote" rows="2" placeholder="e.g. vehicle under repair on 12th"></textarea>
+  <button type="button" class="btn" style="margin-top:12px" data-confirm="submit" ${!wd.length?'disabled':''}>Mark ${MONTHS[+msel.slice(5)-1]} as completed</button></form>`}`}
+
+/* ---------- profile ---------- */
+function meView(){const u=me();return `<h2>My details</h2><div class="card"><table><tbody>
+ <tr><th>Name</th><td>${esc(u.name)}</td></tr><tr><th>Email</th><td style="overflow-wrap:anywhere">${esc(u.email)}</td></tr><tr><th>Mobile</th><td>${esc(u.phone||'—')}</td></tr>
+ <tr><th>Ward</th><td>Ward ${u.ward}</td></tr><tr><th>Homes</th><td>${homes().length}</td></tr></tbody></table></div>
+ <p class="note">To change your ward or reset your password, contact the LMB office.</p>
+ <button class="btn acc" data-act="logout">Log out</button>`}
+
+/* ---------- shell ---------- */
+const TABS=[['day','Today','day'],['month','Month','cal'],['me','Me','user']],VIEWS={login:loginView,day:dayView,month:monthView,me:meView};
+function go(t){tab=t;render();scrollTo(0,0)}
+function render(){if(!me()&&tab!=='login')tab='login';
+ $('logout').hidden=tab==='login';
+ $('tabs').innerHTML=tab==='login'?'':TABS.map(([k,l,i])=>`<button data-tab="${k}" aria-current="${k===tab}">${svg(i)}${l}</button>`).join('');
+ $('view').innerHTML=VIEWS[tab]()}
+function shiftDay(n){const d=new Date(dsel+'T12:00');d.setDate(d.getDate()+n);const x=isoDate(d);if(x<=TODAY){dsel=x;render()}}
+function shiftMonth(n){const [y,m]=msel.split('-').map(Number),d=new Date(y,m-1+n,1),x=isoDate(d).slice(0,7);if(x<=mkey(TODAY)){msel=x;render()}}
+
+$('logout').addEventListener('click',logout);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.tab)return go(d.tab);
+ if(d.demo){$('ie').value=d.demo;$('ip').value='demo123';return signIn(d.demo,'demo123')}
+ if(d.mark)return mark(d.mark,d.s);
+ if(d.f){flt=d.f;return render()}
+ if(d.shift)return shiftDay(+d.shift);
+ if(d.mshift)return shiftMonth(+d.mshift);
+ if(d.day){dsel=d.day;flt='all';return go('day')}
+ if(d.confirm){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.dataset.label=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=b.dataset.label}},4000);return}
+  if(d.confirm==='alldone'){const t=new Date(),at=pad2(t.getHours())+':'+pad2(t.getMinutes());let n=0;
+   homes().forEach(h=>{if(!pick(h.id,dsel)){S.pickups.push({w:S.wsession,hh:h.id,d:dsel,s:'done',at});n++;if(dsel===TODAY)h.picked=true}});save();toast(n+' homes marked collected');return render()}
+  if(d.confirm==='submit'){S.workMonths.push({w:S.wsession,m:msel,at:new Date().toISOString(),note:($('snote')?.value||'').trim().slice(0,300)});save();toast('Month submitted to LMB office');return render()}}
+ if(d.act==='logout')return logout();
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const n=$('q');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fin')signIn($('ie').value,$('ip').value)});
+const reload=()=>{S=lmbLoad(NOW);if(!document.activeElement?.matches('input,textarea'))render()};
+addEventListener('storage',ev=>{if(ev.key===LMB_KEY)reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload()});
+
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+go(me()?'day':'login');
+}
+</script>
+</body>
+</html>
