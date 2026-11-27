@@ -122,29 +122,33 @@ a.map{color:var(--pri2);font-weight:600;font-size:13px;white-space:nowrap}
 
 <script>
 {
-const FEE=50, MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let FEE=50; const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const NOW=new Date(), CUR=NOW.getMonth(), YR=NOW.getFullYear();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const ic={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',pay:'M3 6h18v12H3zM3 10h18M7 15h4',cal:'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',flag:'M5 21V4h11l-2 4 2 4H5',list:'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',truck:'M2 7h11v9H2zM13 10h4l4 4v2h-8zM6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'};
+const ic={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',pay:'M3 6h18v12H3zM3 10h18M7 15h4',cal:'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',flag:'M5 21V4h11l-2 4 2 4H5',cog:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 2z',list:'M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0',truck:'M2 7h11v9H2zM13 10h4l4 4v2h-8zM6 19a2 2 0 1 0 0-.1M17 19a2 2 0 1 0 0-.1',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ic[k]}"/></svg>`;
 
 /* ---------- sample data (prototype) ---------- */
 const NAMES=['Ratan Das','Fatema Begum','Bikash Nath','Anjali Sinha','Abdul Karim','Sumi Paul','Prodip Roy','Nasrin Laskar','Gopal Debnath','Mitali Dey','Jamal Uddin','Rina Singha','Sanjib Barman','Moumita Chanda','Hasan Ali','Dipali Kar','Manoj Nath','Shahana Barbhuiya','Tapan Sutradhar','Puja Sharma','Rafiq Ahmed','Lakshmi Rajbongshi','Utpal Malakar','Sabina Yasmin'];
-const DEF={users:[
+const DEF={wards:[[1,'Sample: Smt. Rina Paul'],[2,'Sample: Shri Abdul Hannan'],[3,'Sample: Shri Biplab Nath'],[4,'Sample: Smt. Mamata Sinha'],[5,'Sample: Shri Joydeep Das'],[6,'Sample: Smt. Rehana Begum']].map(([n,wc])=>({n,wc})),
+ settings:{fee:50,upi:'lmb.demo@notreal',payee:'Lakhipur Municipal Board'},
+ users:[
   {email:'ratan@demo.in',hash:'54922572f5bd9b8a9a0d49ba09a5fd842737e752cbf71080774c99ea85bb4513',role:'cit',hh:'LMB-0101'},
   {email:'sakhi@lmb.demo',hash:'b166b6cce027b1e9bf5e4f1f8ca0f8a72b597bb062ded01d2e7f4c97806903bc',role:'sak',name:'Rumi Das',ward:1},
+  {email:'wc1@lmb.demo',hash:'9efb3bbdf6f2a70d7bbfc3790c4e0f830fc860b0398fd2b1c9e633debfa2a571',role:'wc',name:'Sample: Smt. Rina Paul',ward:1},
   {email:'office@lmb.demo',hash:'e5e7ac3c1a73c047e4c3dc6ca2d183ffbf436656456fd4df03fe8cd952660063',role:'adm',name:'LMB Office'}],session:null,
  households:NAMES.map((n,i)=>({id:'LMB-'+String(101+i).padStart(4,'0'),name:n,ward:1+(i%6),phone:'98'+String(54012300+i*731).slice(0,8),
-  loc:{lat:+(24.79+((i*37)%40)/2000).toFixed(5),lng:+(93.02+((i*53)%40)/2000).toFixed(5),src:'Sample'},paid:[...Array(12)].map((_,m)=>m<CUR-(i%4===0?2:i%3===0?1:0)),picked:i%5===0})),
+  loc:{lat:+(24.79+((i*37)%40)/2000).toFixed(5),lng:+(93.02+((i*53)%40)/2000).toFixed(5),src:'Sample'},paid:[...Array(12)].map((_,m)=>m<=CUR-(i%4===0?3:i%3===0?2:i%2?0:1)),picked:i%5===0})),
  payments:[],complaints:[
   {id:'C-2041',hh:'LMB-0103',type:'Missed pickup',text:'Vehicle did not come on Tuesday.',ward:3,status:'Open',date:'24 Nov'},
   {id:'C-2038',hh:'LMB-0110',type:'Overflowing bin',text:'Bin near Lakhipur bazaar overflowing.',ward:4,status:'In progress',date:'22 Nov'},
   {id:'C-2031',hh:'LMB-0115',type:'Sakhi not visited',text:'Fee not collected for two months.',ward:3,status:'Resolved',date:'18 Nov'}],
  me:'LMB-0101',sakhiWard:1,collectedToday:0};
-let S;try{S=JSON.parse(localStorage.getItem('lmb-state-v2'))}catch(e){}
-if(!S||!S.users)S=structuredClone(DEF);
-const save=()=>{try{localStorage.setItem('lmb-state-v2',JSON.stringify(S))}catch(e){}};
+let S;try{S=JSON.parse(localStorage.getItem('lmb-state-v3'))}catch(e){}
+if(!S||!S.users||!S.wards)S=structuredClone(DEF);
+FEE=S.settings.fee;
+const save=()=>{try{localStorage.setItem('lmb-state-v3',JSON.stringify(S))}catch(e){}};
 const user=()=>S.users.find(u=>u.email===S.session);
 async function hashPw(email,pw){const t=email+':'+pw;
  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -158,7 +162,8 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clear
 /* ---------- navigation ---------- */
 const TABS={cit:[['home','Home','home'],['pay','Pay','pay'],['sched','Pickup','cal'],['help','Complaint','flag'],['me','Profile','user']],
  sak:[['route','My ward','list'],['done','Today','truck']],
- adm:[['dash','Overview','chart'],['wards','Wards','list'],['comp','Complaints','flag']]};
+ wc:[['wcdash','My ward','chart'],['homes','Homes','list'],['comp','Complaints','flag']],
+ adm:[['dash','Overview','chart'],['homes','Homes','home'],['users','Logins','user'],['comp','Complaints','flag'],['settings','Settings','cog']]};
 let role='cit',tab='home';
 function nav(){ if(!S.session){$('tabs').innerHTML='';$('logout').hidden=true;return}
  $('logout').hidden=false; $('tabs').innerHTML=TABS[role].map(([k,l,i])=>`<button data-tab="${k}" aria-current="${k===tab}">${svg(i)}${l}</button>`).join(''); }
@@ -177,13 +182,13 @@ function signIn(){return `<div class="hero">${ICON}<h2 style="margin-top:10px">S
  <button type="button" class="link" data-act="forgot">Forgot password?</button></form>
  <p style="text-align:center">New household? <button class="link" data-act="toup">Register your home</button></p>
  <h3>Demo accounts (password: demo123)</h3><div class="demo">
- ${[['ratan@demo.in','Citizen · Ratan Das'],['sakhi@lmb.demo','Swachhata Sakhi · Ward 1'],['office@lmb.demo','LMB Office']].map(([e,l])=>`<button class="btn lite" data-demo="${e}">${l}<small style="margin-left:auto;font-weight:400">${e}</small></button>`).join('')}</div>`}
+ ${[['ratan@demo.in','Citizen · Ratan Das'],['sakhi@lmb.demo','Swachhata Sakhi · Ward 1'],['wc1@lmb.demo','Ward Commissioner · Ward 1'],['office@lmb.demo','LMB Office']].map(([e,l])=>`<button class="btn lite" data-demo="${e}">${l}<small style="margin-left:auto;font-weight:400">${e}</small></button>`).join('')}</div>`}
 function signUp(){return `<h2>Register your home</h2><p style="color:var(--mute);margin-top:-6px">Fields marked <span class="req">*</span> are required.</p>
  <form class="card" id="fup" novalidate>
  <label for="rn">Full name <span class="req">*</span></label><input id="rn" autocomplete="name" required>
  <label for="rh">Holding No. <span class="req">*</span></label><input id="rh" placeholder="As on your LMB holding tax receipt, e.g. LMB-0130" style="text-transform:uppercase" required>
  <label for="rph">Mobile number <span class="req">*</span></label><input id="rph" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national" required>
- <label for="rw">Ward <span class="req">*</span></label><select id="rw" required><option value="">Select ward</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}">Ward ${n}</option>`).join('')}</select>
+ <label for="rw">Ward <span class="req">*</span></label><select id="rw" required>${wardOpts('','Select ward')}</select>
  <label for="re">Email <span class="req">*</span></label><input id="re" type="email" inputmode="email" autocomplete="email" required>
  <label for="rp">Password <span class="req">*</span></label><input id="rp" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required>
  <label>Home location (GPS) <span class="req">*</span></label>${locBox()}
@@ -221,14 +226,15 @@ async function doSignUp(){document.querySelectorAll('#fup [aria-invalid]').forEa
  S.session=em;S.me=hid;gps=null;gpsMsg='';save();startSession();toast('Welcome! Your home is registered.')}
 async function doSignIn(em,pw){const u=S.users.find(x=>x.email===em.trim().toLowerCase());
  if(!u||u.hash!==await hashPw(u.email,pw)){$('ierr').textContent='Email or password is incorrect.';return}
+ if(u.active===false){$('ierr').textContent='This login is disabled. Contact the LMB office.';return}
  S.session=u.email;save();startSession()}
-function startSession(){const u=user();if(!u){S.session=null;return go('login')}
+function startSession(){const u=user();if(!u||u.active===false){S.session=null;return go('login')}
  role=u.role;if(u.hh)S.me=u.hh;if(u.ward)S.sakhiWard=u.ward;go(TABS[role][0][0])}
 
 /* ---------- profile ---------- */
 function citMe(){const u=user(),h=hh(S.me);
  return `<h2>My profile</h2><div class="card"><div class="receipt" style="border-style:solid"><dl>
- <dt>Name</dt><dd>${esc(h.name)}</dd><dt>Holding No.</dt><dd>${esc(h.id)}</dd><dt>Mobile</dt><dd>${esc(h.phone)}</dd><dt>Email</dt><dd style="overflow-wrap:anywhere">${esc(u.email)}</dd><dt>Ward</dt><dd>Ward ${h.ward}</dd></dl></div></div>
+ <dt>Name</dt><dd>${esc(h.name)}</dd><dt>Holding No.</dt><dd>${esc(h.id)}</dd><dt>Mobile</dt><dd>${esc(h.phone)}</dd><dt>Email</dt><dd style="overflow-wrap:anywhere">${esc(u.email)}</dd><dt>Ward</dt><dd>Ward ${h.ward}</dd><dt>Commissioner</dt><dd>${esc(wcName(h.ward))}</dd></dl></div></div>
  <h3>Home location</h3>${h.loc?`<div class="loc ok"><div class="grow"><b>📍 ${(+h.loc.lat).toFixed(5)}, ${(+h.loc.lng).toFixed(5)}</b><br><small>${esc(h.loc.src||'GPS')}</small></div>${mapLink(h.loc)}</div>`:'<div class="loc">No location saved</div>'}
  <button class="btn lite" data-act="regps" style="margin-top:8px">📍 Update to my current location</button><div class="err" id="perr">${esc(gpsMsg)}</div>
  <button class="btn acc" data-act="logout2" style="margin-top:20px">Log out</button>`}
@@ -241,7 +247,7 @@ function citHome(){const h=hh(S.me),d=dueMonths(h),amt=d.length*FEE;
   <p>Garbage collection fee · ${esc(h.id)}</p><div class="amt">₹${amt}</div>
   <p>${amt?`${d.length} month${d.length>1?'s':''} pending: ${d.map(m=>MONTHS[m]).join(', ')}`:`All paid up to ${MONTHS[CUR]} ${YR}. Thank you!`}</p>
   ${amt?`<button class="btn white" data-act="paynow">Pay ₹${amt} now</button>`:''}</div>
- <div class="grid2"><div class="stat"><b>₹${FEE}</b><span>per month, fixed</span></div><div class="stat"><b>Ward ${h.ward}</b><span>your Sakhi visits monthly</span></div></div>
+ <div class="grid2"><div class="stat"><b>₹${FEE}</b><span>per month</span></div><div class="stat"><b>Ward ${h.ward}</b><span>Comm. ${esc(wcName(h.ward))}</span></div></div>
  <h3>Next pickup</h3>${nextPickup()}
  <h3>Recent receipts</h3><div class="card list">${hist.length?hist.map(rcptRow).join(''):'<div class="empty">No payments made in this app yet.</div>'}</div>`}
 const rcptRow=p=>`<div class="item"><div class="grow"><b>${esc(p.months.map(m=>MONTHS[m]).join(', '))}</b><small>${esc(p.id)} · ${esc(p.mode)} · ${esc(p.date)}</small></div><span class="num">₹${p.amt}</span></div>`;
@@ -278,7 +284,8 @@ let q='',flt='all';
 function sakRoute(){const w=S.sakhiWard,all=S.households.filter(h=>h.ward===w);
  const list=all.filter(h=>(flt==='all'||(flt==='due'?dueMonths(h).length:!dueMonths(h).length))&&(h.name+h.id).toLowerCase().includes(q.toLowerCase()));
  const dueSum=all.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
- return `<p style="margin:0;color:var(--mute)">Sakhi: ${esc(user().name||'')}</p><div class="row"><h2 class="grow">Ward ${w} households</h2><select id="sw" aria-label="Ward" style="width:auto">${[1,2,3,4,5,6].map(n=>`<option ${n===w?'selected':''} value="${n}">Ward ${n}</option>`).join('')}</select></div>
+ return `<p style="margin:0;color:var(--mute)">Sakhi: ${esc(user().name||'')}</p><div class="row"><h2 class="grow">Ward ${w} households</h2>${user().ward?'':`<select id="sw" aria-label="Ward" style="width:auto">${S.wards.map(x=>`<option ${x.n===w?'selected':''} value="${x.n}">Ward ${x.n}</option>`).join('')}</select>`}</div>
+ <p class="note" style="margin-top:-6px">Ward Commissioner: ${esc(wcName(w))}</p>
  <div class="grid2" style="margin-bottom:12px"><div class="stat"><b>₹${dueSum}</b><span>pending in ward</span></div><div class="stat"><b>₹${S.collectedToday}</b><span>collected today</span></div></div>
  <input id="sq" placeholder="Search name or holding ID" value="${esc(q)}" aria-label="Search">
  <div class="chips" style="margin:10px 0">${[['all','All'],['due','Due'],['paid','Paid']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('')}</div>
@@ -288,27 +295,154 @@ function sakDone(){const w=S.sakhiWard,all=S.households.filter(h=>h.ward===w),n=
  return `<h2>Today's pickups · Ward ${w}</h2><div class="card"><div class="row"><b class="grow">${n} of ${all.length} homes</b><span class="num">${Math.round(n/all.length*100)}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${n/all.length*100}%"></i></div></div>
  <div class="card list">${all.map(h=>`<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)}</small></div><button class="chip" data-pick="${h.id}" aria-pressed="${h.picked}">${h.picked?'✓ Collected':'Mark collected'}</button></div>`).join('')}</div>`}
 
-/* ---------- admin ---------- */
-function admDash(){const H=S.households,tot=H.length,paidNow=H.filter(h=>h.paid[CUR]).length,pend=H.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
- const coll=H.reduce((a,h)=>a+h.paid.filter((p,m)=>p&&m<=CUR).length*FEE,0),open=S.complaints.filter(c=>c.status!=='Resolved').length;
+/* ---------- shared ward helpers ---------- */
+const ward=n=>S.wards.find(w=>w.n===+n);
+const wcName=n=>ward(n)?.wc||'Not assigned';
+const wardOpts=(sel,ph)=>(ph?`<option value="">${ph}</option>`:'')+S.wards.map(w=>`<option value="${w.n}" ${+sel===w.n?'selected':''}>Ward ${w.n} · ${esc(w.wc||'No commissioner')}</option>`).join('');
+const scope=()=>{const u=user();return u&&u.role==='wc'?u.ward:null};
+const sakhisOf=n=>S.users.filter(u=>u.role==='sak'&&u.ward===n&&u.active!==false).map(u=>u.name).join(', ')||'None';
+const ROLE={cit:'Citizen',sak:'Swachhata Sakhi',wc:'Ward Commissioner',adm:'LMB Office'};
+const genPw=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+const sheet=html=>{$('sheetBody').innerHTML=html;$('sheet').classList.add('open')};
+const closeSheet=()=>{$('sheet').classList.remove('open')};
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e), validPh=p=>/^[6-9]\d{9}$/.test(p), validHold=h=>/^[A-Z0-9][A-Z0-9\-\/]{2,19}$/.test(h);
+
+/* ---------- overview (office) ---------- */
+function admDash(){const H=S.households,tot=H.length||1,paidNow=H.filter(h=>h.paid[CUR]).length,pend=H.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
+ const open=S.complaints.filter(c=>c.status!=='Resolved').length;
+ const paidAll=H.reduce((a,h)=>a+h.paid.filter((p,m)=>p&&m<=CUR).length*FEE,0);
  return `<h2>${Math.round(paidNow/tot*100)}% of homes paid for ${MONTHS[CUR]}</h2>
- <div class="grid2"><div class="stat"><b>₹${coll.toLocaleString('en-IN')}</b><span>collected ${YR} to date</span></div><div class="stat"><b>₹${pend.toLocaleString('en-IN')}</b><span>pending dues</span></div>
- <div class="stat"><b>${tot}</b><span>registered homes</span></div><div class="stat"><b>${open}</b><span>open complaints</span></div></div>
+ <div class="grid2"><div class="stat"><b>₹${paidAll.toLocaleString('en-IN')}</b><span>fees paid ${YR} to date</span></div><div class="stat"><b>₹${pend.toLocaleString('en-IN')}</b><span>pending dues</span></div>
+ <div class="stat"><b>${H.length}</b><span>registered homes</span></div><div class="stat"><b>${open}</b><span>open complaints</span></div></div>
  <h3>${MONTHS[CUR]} payment by ward</h3><div class="card">${wardRows()}</div>
- <h3>Latest app payments</h3><div class="card list">${S.payments.slice(-5).reverse().map(p=>`<div class="item"><div class="grow"><b>${esc(hh(p.hh).name)}</b><small>${esc(p.id)} · ${esc(p.by)} · ${esc(p.mode)}</small></div><span class="num">₹${p.amt}</span></div>`).join('')||'<div class="empty">No app payments yet. Pay as Citizen or collect as Sakhi.</div>'}</div>
- <p class="note">Prototype with sample households. Data stays on this device.</p>
- <button class="btn lite" data-act="reset" style="margin-top:10px">Reset sample data</button>`}
-function wardRows(){return [1,2,3,4,5,6].map(w=>{const H=S.households.filter(h=>h.ward===w),p=H.filter(h=>h.paid[CUR]).length,pc=Math.round(p/H.length*100);
- return `<div style="margin:8px 0"><div class="row"><b class="grow">Ward ${w}</b><small style="color:var(--mute)">${p}/${H.length} homes</small><span class="num" style="width:3em">${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')}
-function admWards(){return `<h2>Defaulters</h2><div class="card list">${S.households.filter(h=>dueMonths(h).length).sort((a,b)=>dueMonths(b).length-dueMonths(a).length).map(h=>`<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)} · Ward ${h.ward} · ${esc(h.phone)}</small> ${mapLink(h.loc)}</div><span class="pill due">₹${dueMonths(h).length*FEE}</span></div>`).join('')||'<div class="empty">No defaulters. 🎉</div>'}</div>
- <button class="btn lite" data-act="remind">Send SMS reminder to all defaulters</button>`}
-function admComp(){return `<h2>Complaints</h2><div class="card list">${S.complaints.slice().reverse().map(c=>`<div class="item" style="flex-wrap:wrap"><div class="grow"><b>${esc(c.type)}</b><small>${esc(c.id)} · Ward ${c.ward} · ${esc(hh(c.hh)?.name||'')} · ${esc(c.date)}</small><br><small>${esc(c.text)}</small></div>
- <select data-cs="${c.id}" aria-label="Status" style="width:auto;min-height:40px">${['Open','In progress','Resolved'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div>`}
+ <h3>Latest app payments</h3><div class="card list">${S.payments.slice(-5).reverse().map(payRow).join('')||'<div class="empty">No app payments yet.</div>'}</div>
+ <p class="note">Prototype with sample households. Data stays on this device.</p>`}
+const payRow=p=>`<div class="item"><div class="grow"><b>${esc(hh(p.hh)?.name||p.hh)}</b><small>${esc(p.id)} · ${esc(p.by)} · ${esc(p.mode)}${p.utr?' · UTR '+esc(p.utr):''}</small></div><span class="num">₹${p.amt}</span></div>`;
+function wardRows(){return S.wards.map(w=>{const H=S.households.filter(h=>h.ward===w.n),p=H.filter(h=>h.paid[CUR]).length,pc=H.length?Math.round(p/H.length*100):0;
+ return `<div style="margin:10px 0"><div class="row"><div class="grow"><b>Ward ${w.n}</b><br><small style="color:var(--mute)">Comm. ${esc(w.wc||'not assigned')}</small></div><small style="color:var(--mute)">${p}/${H.length} homes</small><span class="num" style="width:3em">${pc}%</span></div><div class="bar" style="margin-top:4px"><i style="width:${pc}%"></i></div></div>`}).join('')}
+
+/* ---------- ward commissioner ---------- */
+function wcDash(){const u=user(),n=u.ward,H=S.households.filter(h=>h.ward===n),tot=H.length||1,paid=H.filter(h=>h.paid[CUR]).length,pend=H.reduce((a,h)=>a+dueMonths(h).length*FEE,0);
+ const open=S.complaints.filter(c=>c.ward===n&&c.status!=='Resolved').length,picked=H.filter(h=>h.picked).length;
+ return `<p style="margin:0;color:var(--mute)">Ward Commissioner · ${esc(u.name)}</p><h2>Ward ${n}: ${Math.round(paid/tot*100)}% paid for ${MONTHS[CUR]}</h2>
+ <div class="grid2"><div class="stat"><b>${H.length}</b><span>homes in ward</span></div><div class="stat"><b>₹${pend.toLocaleString('en-IN')}</b><span>pending dues</span></div>
+ <div class="stat"><b>${picked}/${H.length}</b><span>pickups done today</span></div><div class="stat"><b>${open}</b><span>open complaints</span></div></div>
+ <div class="card" style="margin-top:12px"><div class="row"><b class="grow">Swachhata Sakhi</b><span>${esc(sakhisOf(n))}</span></div></div>
+ <h3>Recent payments in ward</h3><div class="card list">${S.payments.filter(p=>hh(p.hh)?.ward===n).slice(-5).reverse().map(payRow).join('')||'<div class="empty">No app payments yet.</div>'}</div>`}
+
+/* ---------- households (office: all + edit, commissioner: own ward) ---------- */
+let hw='';
+function homesView(){const sc=scope(),isAdm=!sc,w=sc||+hw||0;
+ const base=S.households.filter(h=>!w||h.ward===w);
+ const list=base.filter(h=>(flt==='all'||(flt==='due'?dueMonths(h).length:!dueMonths(h).length))&&(h.name+h.id+h.phone).toLowerCase().includes(q.toLowerCase()));
+ const dueN=base.filter(h=>dueMonths(h).length).length;
+ return `<div class="row"><h2 class="grow">${isAdm?'Households':'Ward '+w+' homes'}</h2>${isAdm?`<select id="hw" aria-label="Ward filter" style="width:auto">${'<option value="">All wards</option>'+S.wards.map(x=>`<option value="${x.n}" ${+hw===x.n?'selected':''}>Ward ${x.n}</option>`).join('')}</select>`:''}</div>
+ <input id="sq" placeholder="Search name, holding or mobile" value="${esc(q)}" aria-label="Search">
+ <div class="chips" style="margin:10px 0">${[['all','All '+base.length],['due','Due '+dueN],['paid','Paid '+(base.length-dueN)]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('')}</div>
+ ${isAdm?'<button class="btn lite" data-act="newhh" style="margin-bottom:10px">+ Add household</button>':''}
+ <div class="card list">${list.map(h=>{const d=dueMonths(h);return `<div class="item"><div class="grow"><b>${esc(h.name)}</b><small>${esc(h.id)} · Ward ${h.ward} · ${esc(h.phone)}</small> ${mapLink(h.loc)}</div>
+  ${d.length?`<span class="pill due">₹${d.length*FEE}</span>`:'<span class="pill ok">Paid</span>'}${isAdm?`<button class="chip" data-edithh="${esc(h.id)}">Edit</button>`:''}</div>`}).join('')||'<div class="empty">No households match.</div>'}</div>
+ ${dueN?`<button class="btn lite" data-act="remind">Send SMS reminder to ${dueN} defaulter${dueN>1?'s':''}</button>`:''}`}
+function hhSheet(id){const h=id?hh(id):null;
+ sheet(`<h2>${h?'Edit household':'Add household'}</h2><form id="fhh" novalidate data-id="${h?esc(h.id):''}">
+ <label for="hn">Name <span class="req">*</span></label><input id="hn" value="${h?esc(h.name):''}">
+ <label for="hid">Holding No. <span class="req">*</span></label><input id="hid" value="${h?esc(h.id):''}" ${h?'readonly':''} style="text-transform:uppercase">
+ <label for="hph">Mobile <span class="req">*</span></label><input id="hph" inputmode="numeric" maxlength="10" value="${h?esc(h.phone):''}">
+ <label for="hwd">Ward <span class="req">*</span></label><select id="hwd">${wardOpts(h?.ward,'Select ward')}</select>
+ <label>Months paid ${YR} (office can mark cash paid at counter)</label><div class="chips" id="hpaid">${MONTHS.map((m,i)=>`<button type="button" class="chip" data-hm="${i}" aria-pressed="${h?!!h.paid[i]:false}">${m}</button>`).join('')}</div>
+ ${h&&h.loc?`<p class="note">Location: ${(+h.loc.lat).toFixed(5)}, ${(+h.loc.lng).toFixed(5)} ${mapLink(h.loc)}</p>`:''}
+ <div class="err" id="herr"></div><button class="btn" style="margin-top:14px">Save</button></form>
+ ${h?`<button class="btn acc" style="margin-top:8px" data-confirm="delhh" data-id="${esc(h.id)}">Delete household</button>`:''}
+ <button class="btn lite" style="margin-top:8px;background:none" data-act="close">Cancel</button>`)}
+function saveHH(f){const id=f.dataset.id,name=$('hn').value.trim(),hid=$('hid').value.trim().toUpperCase(),ph=$('hph').value.replace(/\D/g,''),w=+$('hwd').value;
+ const err=m=>{$('herr').textContent=m};
+ if(name.length<3)return err('Enter the full name.');if(!validHold(hid))return err('Enter a valid Holding No.');if(!id&&hh(hid))return err('This Holding No. already exists.');
+ if(!validPh(ph))return err('Enter a valid 10-digit mobile number.');if(!w)return err('Select a ward.');
+ const paid=[...document.querySelectorAll('#hpaid .chip')].map(c=>c.getAttribute('aria-pressed')==='true');
+ let h=id?hh(id):null;
+ if(h){const newly=paid.map((p,i)=>p&&!h.paid[i]?i:-1).filter(i=>i>=0);
+  if(newly.length)S.payments.push({id:'RCP'+Date.now().toString().slice(-7),hh:h.id,months:newly,amt:newly.length*FEE,mode:'Cash (office)',utr:'',by:'LMB Office',date:NOW.toLocaleDateString('en-IN',{day:'numeric',month:'short'})});
+  Object.assign(h,{name,phone:ph,ward:w,paid})}
+ else S.households.push({id:hid,name,phone:ph,ward:w,paid,picked:false,loc:null});
+ save();closeSheet();toast(h?'Household updated':'Household added');render()}
+
+/* ---------- complaints (office: all, commissioner: own ward) ---------- */
+function admComp(){const sc=scope(),list=S.complaints.filter(c=>!sc||c.ward===sc);
+ return `<h2>Complaints${sc?' · Ward '+sc:''}</h2><div class="card list">${list.slice().reverse().map(c=>`<div class="item" style="flex-wrap:wrap"><div class="grow"><b>${esc(c.type)}</b><small>${esc(c.id)} · Ward ${c.ward} · ${esc(hh(c.hh)?.name||'')} · ${esc(c.date)}</small><br><small>${esc(c.text)}</small></div>
+ <select data-cs="${esc(c.id)}" aria-label="Status" style="width:auto;min-height:40px">${['Open','In progress','Resolved'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<div class="empty">No complaints.</div>'}</div>`}
+
+/* ---------- logins (office only) ---------- */
+let uf='all';
+function usersView(){const me=S.session,list=S.users.filter(u=>uf==='all'||u.role===uf);
+ return `<div class="row"><h2 class="grow">Logins</h2></div>
+ <button class="btn" data-act="newlogin" style="margin-bottom:12px">+ Create login</button>
+ <div class="chips" style="margin-bottom:10px">${[['all','All'],['wc','Commissioners'],['sak','Sakhis'],['adm','Office'],['cit','Citizens']].map(([k,l])=>`<button class="chip" data-uf="${k}" aria-pressed="${uf===k}">${l} ${k==='all'?S.users.length:S.users.filter(u=>u.role===k).length}</button>`).join('')}</div>
+ <div class="card list">${list.map(u=>{const nm=u.role==='cit'?hh(u.hh)?.name:u.name;return `<div class="item"><div class="grow"><b>${esc(nm||u.email)}${u.email===me?' (you)':''}</b><small style="overflow-wrap:anywhere">${esc(u.email)}${u.ward?' · Ward '+u.ward:''}${u.hh?' · '+esc(u.hh):''}</small><br>
+  <span class="pill ${u.active===false?'due':'ok'}">${ROLE[u.role]}${u.active===false?' · disabled':''}</span></div><button class="chip" data-manage="${esc(u.email)}">Manage</button></div>`}).join('')||'<div class="empty">No logins.</div>'}</div>`}
+function newLoginSheet(r){r=r||'wc';const pw=genPw();
+ sheet(`<h2>Create login</h2><form id="fnl" novalidate>
+ <label for="nr">Role <span class="req">*</span></label><select id="nr">${Object.entries(ROLE).map(([k,l])=>`<option value="${k}" ${k===r?'selected':''}>${l}</option>`).join('')}</select>
+ <label for="nn">Full name <span class="req">*</span></label><input id="nn" autocomplete="off">
+ <label for="ne">Email (login ID) <span class="req">*</span></label><input id="ne" type="email" inputmode="email" autocomplete="off">
+ <label for="nph">Mobile <span class="req">*</span></label><input id="nph" inputmode="numeric" maxlength="10">
+ <div id="nwbox" ${r==='adm'?'hidden':''}><label for="nw">Ward <span class="req">*</span></label><select id="nw">${wardOpts('','Select ward')}</select></div>
+ <div id="nhbox" ${r==='cit'?'':'hidden'}><label for="nh">Holding No. <span class="req">*</span></label><input id="nh" style="text-transform:uppercase"></div>
+ <label for="npw">Temporary password <span class="req">*</span></label><div class="row"><input id="npw" class="grow" value="${pw}" autocomplete="off"><button type="button" class="chip" data-act="genpw">New</button></div>
+ <p class="note">Share this with the person. They should change it after first sign-in.</p>
+ <div class="err" id="nerr"></div><button class="btn" style="margin-top:14px">Create login</button></form>
+ <button class="btn lite" style="margin-top:8px;background:none" data-act="close">Cancel</button>`)}
+async function createLogin(){const r=$('nr').value,name=$('nn').value.trim(),em=$('ne').value.trim().toLowerCase(),ph=$('nph').value.replace(/\D/g,''),w=+$('nw').value,hid=$('nh').value.trim().toUpperCase(),pw=$('npw').value;
+ const err=m=>{$('nerr').textContent=m};
+ if(name.length<3)return err('Enter the full name.');if(!validEmail(em))return err('Enter a valid email.');if(S.users.some(u=>u.email===em))return err('A login with this email already exists.');
+ if(!validPh(ph))return err('Enter a valid 10-digit mobile number.');if(r!=='adm'&&!w)return err('Select a ward.');
+ if(r==='wc'){const ex=S.users.find(u=>u.role==='wc'&&u.ward===w&&u.active!==false);if(ex)return err(`Ward ${w} already has an active commissioner login (${ex.name}). Disable it first.`)}
+ if(r==='cit'){if(!validHold(hid))return err('Enter a valid Holding No.');if(S.users.some(u=>u.hh===hid))return err('This Holding No. already has a login.')}
+ if(pw.length<6)return err('Password must be at least 6 characters.');
+ const u={email:em,hash:await hashPw(em,pw),role:r,name,phone:ph,active:true,created:NOW.toLocaleDateString('en-IN')};
+ if(r!=='adm')u.ward=w;
+ if(r==='wc')ward(w).wc=name;
+ if(r==='cit'){u.hh=hid;let h=hh(hid);if(h)Object.assign(h,{name,phone:ph,ward:w,email:em});else S.households.push({id:hid,name,phone:ph,ward:w,email:em,paid:Array(12).fill(false).map((_,m)=>m<CUR),picked:false,loc:null})}
+ S.users.push(u);save();render();
+ const cred=`LMB Swachhata login\nRole: ${ROLE[r]}\nEmail: ${em}\nTemporary password: ${pw}`;
+ sheet(`<h2>Login created</h2><div class="receipt"><dl><dt>Role</dt><dd>${ROLE[r]}</dd><dt>Name</dt><dd>${esc(name)}</dd>${u.ward?`<dt>Ward</dt><dd>Ward ${w}</dd>`:''}<dt>Email</dt><dd style="overflow-wrap:anywhere">${esc(em)}</dd><dt>Password</dt><dd>${esc(pw)}</dd></dl></div>
+ <button class="btn" style="margin-top:12px" data-copy="${esc(cred)}">Copy login details</button><button class="btn lite" style="margin-top:8px" data-act="close">Done</button>`)}
+function manageSheet(em){const u=S.users.find(x=>x.email===em),self=em===S.session,nm=u.role==='cit'?hh(u.hh)?.name:u.name;
+ sheet(`<h2>${esc(nm||em)}</h2><p style="margin-top:-6px;color:var(--mute);overflow-wrap:anywhere">${ROLE[u.role]} · ${esc(em)}</p>
+ <form id="fus" data-em="${esc(em)}" novalidate>
+ ${u.role!=='cit'?`<label for="un">Name</label><input id="un" value="${esc(u.name||'')}">
+ <label for="uph">Mobile</label><input id="uph" inputmode="numeric" maxlength="10" value="${esc(u.phone||'')}">`:''}
+ ${u.role==='sak'||u.role==='wc'?`<label for="uw">Ward</label><select id="uw">${wardOpts(u.ward)}</select>`:''}
+ <div class="err" id="uerr2"></div>${u.role!=='cit'?'<button class="btn" style="margin-top:14px">Save changes</button>':''}</form>
+ <button class="btn lite" style="margin-top:8px" data-act="resetpw" data-em="${esc(em)}">Reset password</button>
+ ${self?'<p class="note">You cannot disable or delete your own login.</p>':`<button class="btn lite" style="margin-top:8px" data-act="toggleuser" data-em="${esc(em)}">${u.active===false?'Enable login':'Disable login'}</button>
+ <button class="btn acc" style="margin-top:8px" data-confirm="deluser" data-em="${esc(em)}">Delete login</button>`}
+ <button class="btn lite" style="margin-top:8px;background:none" data-act="close">Close</button>`)}
+function saveUser(f){const u=S.users.find(x=>x.email===f.dataset.em),name=$('un').value.trim(),ph=$('uph').value.replace(/\D/g,'');
+ if(name.length<3){$('uerr2').textContent='Enter the full name.';return}if(ph&&!validPh(ph)){$('uerr2').textContent='Enter a valid mobile number.';return}
+ if($('uw')){const w=+$('uw').value;if(u.role==='wc'&&w!==u.ward){const ex=S.users.find(x=>x!==u&&x.role==='wc'&&x.ward===w&&x.active!==false);if(ex){$('uerr2').textContent=`Ward ${w} already has commissioner ${ex.name}.`;return}if(ward(u.ward)?.wc===u.name)ward(u.ward).wc='';}
+  u.ward=w}
+ if(u.role==='wc'&&ward(u.ward))ward(u.ward).wc=name;
+ u.name=name;u.phone=ph;save();closeSheet();toast('Login updated');render()}
+
+/* ---------- settings: wards, fee, UPI (office only) ---------- */
+function settingsView(){return `<h2>Settings</h2>
+ <h3>Wards &amp; commissioners</h3><form class="card" id="fward" novalidate>${S.wards.map(w=>{const n=S.households.filter(h=>h.ward===w.n).length;return `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+  <div class="row"><b class="grow">Ward ${w.n}</b><small style="color:var(--mute)">${n} homes · Sakhi: ${esc(sakhisOf(w.n))}</small></div>
+  <label for="wc${w.n}" style="margin-top:6px">Ward Commissioner name</label><div class="row"><input id="wc${w.n}" data-wn="${w.n}" class="grow" value="${esc(w.wc||'')}" placeholder="Commissioner name">
+  ${n?'':`<button type="button" class="chip" data-confirm="delward" data-wn="${w.n}">Remove</button>`}</div></div>`}).join('')}
+  <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn lite" data-act="addward">+ Add ward</button><button class="btn">Save wards</button></div>
+  <p class="note">Commissioner names show on registration, dashboards and ward lists. Create their login under Logins.</p></form>
+ <h3>Fee &amp; UPI payment</h3><form class="card" id="fset" novalidate>
+ <label for="sfee">Monthly fee (₹) <span class="req">*</span></label><input id="sfee" type="number" min="1" max="1000" inputmode="numeric" value="${S.settings.fee}">
+ <label for="supi">LMB UPI ID <span class="req">*</span></label><input id="supi" value="${esc(S.settings.upi)}" placeholder="e.g. merchant@bank">
+ <label for="spn">Payee name shown in UPI apps <span class="req">*</span></label><input id="spn" value="${esc(S.settings.payee)}">
+ <div class="err" id="serr"></div><button class="btn" style="margin-top:14px">Save settings</button></form>
+ <h3>Data</h3><div class="card"><p style="margin-top:0">Restore the sample wards, households and demo logins. All changes on this device are lost.</p><button class="btn acc" data-confirm="reset">Reset sample data</button></div>`}
 
 /* ---------- payment sheet ---------- */
 let pending=null;
 /* UPI payee — replace with LMB's real merchant UPI ID before going live */
-const UPI={pa:'lmb.demo@notreal',pn:'Lakhipur Municipal Board'};
+const UPI={get pa(){return S.settings.upi},get pn(){return S.settings.payee}};
 const APPS=[['PhonePe','phonepe://pay?','#5f259f'],['Google Pay','tez://upi/pay?','#1a73e8'],['Paytm','paytmmp://pay?','#00b9f1'],['BHIM / any UPI app','upi://pay?','#0f5b4a']];
 function upiQuery(p){return new URLSearchParams({pa:UPI.pa,pn:UPI.pn,am:p.amt.toFixed(2),cu:'INR',tr:p.ref,tn:`LMB fee ${p.id} ${p.months.map(m=>MONTHS[m]).join(' ')}`}).toString().replace(/\+/g,'%20')}
 function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<p class="note">QR could not be drawn.</p>'}}
@@ -325,7 +459,7 @@ function openPay(id,months,by){const h=hh(id),amt=months.length*FEE;pending={id,
  <input id="utr" inputmode="numeric" maxlength="12" placeholder="e.g. 433112345678"><div class="err" id="uerr"></div>
  <button class="btn" style="margin-top:10px">${isSak?'Confirm UPI payment received':'I have paid — confirm'}</button></form>
  ${isSak?`<button class="btn acc" style="margin-top:8px" data-act="confirm" data-mode="Cash">Received in cash</button>`:''}
- <p class="note" style="color:var(--acc)">Demo UPI ID — payments will fail and no money moves. Replace it with LMB's real UPI ID before launch.</p>
+ ${UPI.pa.endsWith('@notreal')?`<p class="note" style="color:var(--acc)">Demo UPI ID — payments will fail and no money moves. LMB Office can set the real UPI ID in Settings.</p>`:''}
  <button class="btn lite" style="margin-top:4px;background:none" data-act="close">Cancel</button>`;
  $('sheet').classList.add('open')}
 function confirmPay(mode,utr){const {id,months,by,amt}=pending,h=hh(id);months.forEach(m=>h.paid[m]=true);
@@ -338,7 +472,7 @@ function confirmPay(mode,utr){const {id,months,by,amt}=pending,h=hh(id);months.f
  render()}
 
 /* ---------- render & events ---------- */
-const VIEWS={login:authView,me:citMe,home:citHome,pay:citPay,sched:citSched,help:citHelp,route:sakRoute,done:sakDone,dash:admDash,wards:admWards,comp:admComp};
+const VIEWS={login:authView,me:citMe,home:citHome,pay:citPay,sched:citSched,help:citHelp,route:sakRoute,done:sakDone,dash:admDash,homes:homesView,comp:admComp,wcdash:wcDash,users:usersView,settings:settingsView};
 function render(){if(!S.session&&tab!=='login'){tab='login';nav()}$('view').innerHTML=VIEWS[tab]();if(tab==='pay')sumSel()}
 function sumSel(){const sel=[...document.querySelectorAll('#mchips .chip[aria-pressed=true]:not(:disabled)')];$('mtotal').textContent='₹'+sel.length*FEE;$('mcount').textContent=sel.length+' month'+(sel.length===1?'':'s')+' selected';document.querySelector('[data-act=paysel]').disabled=!sel.length}
 
@@ -352,7 +486,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.f){flt=d.f;return render()}
  if(d.collect){const h=hh(d.collect);return openPay(h.id,dueMonths(h),'Sakhi, Ward '+S.sakhiWard)}
  if(d.pick){const h=hh(d.pick);h.picked=!h.picked;save();return render()}
+ if(d.edithh)return hhSheet(d.edithh);
+ if(d.hm){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');return}
+ if(d.uf){uf=d.uf;return render()}
+ if(d.manage)return manageSheet(d.manage);
+ if(d.copy){try{navigator.clipboard.writeText(d.copy).then(()=>toast('Copied'),()=>toast('Copy blocked — note the details'))}catch(err){toast('Copy blocked — note the details')}return}
+ if(d.confirm){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.dataset.label=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=b.dataset.label}},4000);return}
+  switch(d.confirm){
+   case 'delhh':S.households=S.households.filter(h=>h.id!==d.id);S.users=S.users.filter(u=>u.hh!==d.id);save();closeSheet();toast('Household deleted');return render();
+   case 'deluser':{const u=S.users.find(x=>x.email===d.em);if(u.role==='wc'&&ward(u.ward)?.wc===u.name)ward(u.ward).wc='';S.users=S.users.filter(x=>x.email!==d.em);save();closeSheet();toast('Login deleted');return render()}
+   case 'delward':S.wards=S.wards.filter(w=>w.n!==+d.wn);save();toast('Ward removed');return render();
+   case 'reset':{const se=S.session;S=structuredClone(DEF);FEE=S.settings.fee;S.session=S.users.some(u=>u.email===se)?se:null;save();toast('Sample data restored');return S.session?startSession():go('login')}
+  }}
  switch(d.act){
+  case 'newlogin':return newLoginSheet();
+  case 'newhh':return hhSheet(null);
+  case 'genpw':$('npw').value=genPw();return;
+  case 'addward':{const n=Math.max(0,...S.wards.map(w=>w.n))+1;S.wards.push({n,wc:''});save();toast('Ward '+n+' added');return render()}
+  case 'resetpw':{const pw=genPw(),u=S.users.find(x=>x.email===d.em);hashPw(u.email,pw).then(h=>{u.hash=h;save();
+   sheet(`<h2>Password reset</h2><div class="receipt"><dl><dt>Email</dt><dd style="overflow-wrap:anywhere">${esc(u.email)}</dd><dt>New password</dt><dd>${esc(pw)}</dd></dl></div>
+   <button class="btn" style="margin-top:12px" data-copy="${esc('LMB Swachhata login\nEmail: '+u.email+'\nTemporary password: '+pw)}">Copy login details</button><button class="btn lite" style="margin-top:8px" data-act="close">Done</button>`)});return}
+  case 'toggleuser':{const u=S.users.find(x=>x.email===d.em);u.active=u.active===false;save();toast(u.active?'Login enabled':'Login disabled');return manageSheet(d.em)}
   case 'copyupi':try{navigator.clipboard.writeText(UPI.pa).then(()=>toast('UPI ID copied'),()=>toast('Copy blocked — note the UPI ID'))}catch(err){toast('Copy blocked — note the UPI ID')}return;
   case 'toup':mode='up';gps=null;gpsMsg='';return render();
   case 'toin':mode='in';return render();
@@ -367,18 +521,29 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case 'paysel':return openPay(S.me,[...document.querySelectorAll('#mchips .chip[aria-pressed=true]:not(:disabled)')].map(x=>+x.dataset.m),'Citizen');
   case 'confirm':return confirmPay(d.mode);
   case 'close':$('sheet').classList.remove('open');return render();
-  case 'remind':return toast(`Reminder queued for ${S.households.filter(h=>dueMonths(h).length).length} households (demo)`);
-  case 'reset':{const se=S.session;S=structuredClone(DEF);S.session=S.users.some(u=>u.email===se)?se:null;save();toast('Sample data restored');return S.session?startSession():go('login')}
+  case 'remind':{const sc=scope()||+hw||0;return toast(`SMS reminder queued for ${S.households.filter(h=>(!sc||h.ward===sc)&&dueMonths(h).length).length} households (demo)`)}
  }});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').classList.remove('open')}});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){q=e.target.value;const pos=e.target.selectionStart;render();const n=$('sq');n.focus();n.setSelectionRange(pos,pos)}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='sw'){S.sakhiWard=+t.value;save();render()}
+ if(t.id==='hw'){hw=t.value;render()}
+ if(t.id==='nr'){$('nwbox').hidden=t.value==='adm';$('nhbox').hidden=t.value!=='cit'}
  if(t.dataset.cs){S.complaints.find(c=>c.id===t.dataset.cs).status=t.value;save();toast('Status updated')}});
 document.addEventListener('submit',e=>{if(e.target.id==='utrf'){e.preventDefault();const v=$('utr').value.replace(/\D/g,'');
   if(!/^\d{12}$/.test(v)){$('utr').setAttribute('aria-invalid','true');$('uerr').textContent='UTR must be 12 digits. Find it in your UPI app under payment details.';return}
   if(S.payments.some(p=>p.utr===v)){$('uerr').textContent='This UTR has already been used for another receipt.';return}
   return confirmPay('UPI',v)}
+ if(e.target.id==='fhh'){e.preventDefault();return saveHH(e.target)}
+ if(e.target.id==='fnl'){e.preventDefault();return createLogin()}
+ if(e.target.id==='fus'){e.preventDefault();return saveUser(e.target)}
+ if(e.target.id==='fward'){e.preventDefault();document.querySelectorAll('[data-wn]').forEach(i=>{if(i.tagName==='INPUT')ward(i.dataset.wn).wc=i.value.trim()});
+  S.users.filter(u=>u.role==='wc').forEach(u=>{const w=ward(u.ward);if(w&&w.wc)u.name=w.wc});save();toast('Wards saved');return render()}
+ if(e.target.id==='fset'){e.preventDefault();const fee=Math.round(+$('sfee').value),upi=$('supi').value.trim(),pn=$('spn').value.trim();
+  if(!(fee>=1&&fee<=1000))return void($('serr').textContent='Fee must be between ₹1 and ₹1000.');
+  if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi))return void($('serr').textContent='Enter a valid UPI ID like name@bank.');
+  if(pn.length<3)return void($('serr').textContent='Enter the payee name.');
+  Object.assign(S.settings,{fee,upi,payee:pn});FEE=fee;save();toast('Settings saved');return render()}
  if(e.target.id==='fin'){e.preventDefault();return doSignIn($('ie').value,$('ip').value)}
  if(e.target.id==='fup'){e.preventDefault();return doSignUp()}
  if(e.target.id!=='cform')return;e.preventDefault();const txt=$('ctext').value.trim();if(!txt)return;
